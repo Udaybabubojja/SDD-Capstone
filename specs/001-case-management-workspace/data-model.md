@@ -6,12 +6,12 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 
 **Role**: The record in context for the entire workspace.
 
-| Field | Usage |
-|---|---|
-| `Id`, `CaseNumber`, `Subject`, `Status`, `Priority`, `Origin` | Case summary section (FR-001) |
-| `AccountId`, `ContactId` | Joins to Account/Contact for customer info (FR-002) |
-| `CreatedDate`, `LastModifiedDate` | Recent activity feed (FR-007) |
-| `Description` | Input to Knowledge SOSL relevance search (FR-006) |
+| Field                                                         | Usage                                               |
+| ------------------------------------------------------------- | --------------------------------------------------- |
+| `Id`, `CaseNumber`, `Subject`, `Status`, `Priority`, `Origin` | Case summary section (FR-001)                       |
+| `AccountId`, `ContactId`                                      | Joins to Account/Contact for customer info (FR-002) |
+| `CreatedDate`, `LastModifiedDate`                             | Recent activity feed (FR-007)                       |
+| `Description`                                                 | Input to Knowledge SOSL relevance search (FR-006)   |
 
 **Writes**: `Status` (FR-016, Case status update). Any other agent-visible field edits are out of scope for Phase 1.
 
@@ -21,8 +21,8 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 
 **Role**: Customer/company context, read-only.
 
-| Field | Usage |
-|---|---|
+| Field                            | Usage                                 |
+| -------------------------------- | ------------------------------------- |
 | `Id`, `Name`, `Phone`, `Website` | Customer information section (FR-002) |
 
 **Relationship**: `Case.AccountId` → `Account`. Optional (Case may have no Account — Edge Case).
@@ -31,8 +31,8 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 
 **Role**: Customer/individual context, read-only.
 
-| Field | Usage |
-|---|---|
+| Field                          | Usage                                 |
+| ------------------------------ | ------------------------------------- |
 | `Id`, `Name`, `Email`, `Phone` | Customer information section (FR-002) |
 
 **Relationship**: `Case.ContactId` → `Contact`. Optional (Case may have no Contact — Edge Case).
@@ -41,8 +41,8 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 
 **Role**: Defines the service commitment applied to the Case.
 
-| Field | Usage |
-|---|---|
+| Field                                   | Usage                         |
+| --------------------------------------- | ----------------------------- |
 | `Id`, `Name`, `Type`, `BusinessHoursId` | SLA context/labeling (FR-003) |
 
 **Relationship**: `Case.EntitlementId` → `Entitlement`. Optional (Edge Case: no SLA active).
@@ -51,13 +51,15 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 
 **Role**: Tracks individual SLA milestones (e.g., First Response, Resolution) against the Case.
 
-| Field | Usage |
-|---|---|
-| `Id`, `MilestoneTypeId`, `TargetDate`, `CompletionDate`, `IsCompleted`, `TimeRemainingInMins` | SLA progress state — on-track / at-risk / breached (FR-003) |
+| Field                                                                                                       | Usage                                                       |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `Id`, `MilestoneTypeId`, `TargetDate`, `CompletionDate`, `IsCompleted`, `IsViolated`, `TimeRemainingInMins` | SLA progress state — on-track / at-risk / breached (FR-003) |
 
 **Relationship**: `CaseMilestone.CaseId` → `Case` (one Case has many CaseMilestone records, one per applicable milestone type).
 
-**Derived state** (computed in the Selector/Service layer, not stored): `SlaState` = `Breached` (if `IsCompleted = false` and `TargetDate < now`), `AtRisk` (if `IsCompleted = false` and time remaining below a configurable threshold), `OnTrack` (otherwise), `Completed` (if `IsCompleted = true`).
+**Field note**: `TimeRemainingInMins` is a standard **String** field ("Time Remaining (Min:Sec)"), not numeric — it is surfaced to the UI as-is for display, not parsed for state logic. `IsViolated` is a standard Boolean the entitlement process engine sets when a milestone's target is missed.
+
+**Derived state** (computed in the Service layer, not stored): `SlaState` = `Completed` (if `IsCompleted = true`); else `Breached` (if `IsViolated = true` or `TargetDate` is in the past); else `AtRisk` (if `TargetDate` is within a near-term threshold, e.g. 60 minutes — a documented simplification, since precise business-hours-aware "at risk" math is the entitlement engine's job, not something this feature reimplements); else `OnTrack`.
 
 ## BusinessHours
 
@@ -67,8 +69,8 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 
 **Role**: Follow-up work items related to the Case.
 
-| Field | Usage |
-|---|---|
+| Field                                                                                 | Usage                       |
+| ------------------------------------------------------------------------------------- | --------------------------- |
 | `Id`, `Subject`, `Status`, `Priority`, `OwnerId`, `ActivityDate` (due date), `WhatId` | Related Tasks list (FR-004) |
 
 **Relationship**: `Task.WhatId` = `Case.Id`.
@@ -81,8 +83,8 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 
 **Role**: Email correspondence history tied to the Case.
 
-| Field | Usage |
-|---|---|
+| Field                                                                                         | Usage                          |
+| --------------------------------------------------------------------------------------------- | ------------------------------ |
 | `Id`, `Subject`, `TextBody`/`HtmlBody`, `FromAddress`, `ToAddress`, `MessageDate`, `Incoming` | Email history section (FR-005) |
 
 **Relationship**: `EmailMessage.ParentId` = `Case.Id` (and/or `RelatedToId` depending on org email-to-case configuration).
@@ -93,8 +95,8 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 
 **Role**: Reference content surfaced as relevant to the Case.
 
-| Field | Usage |
-|---|---|
+| Field                                              | Usage                              |
+| -------------------------------------------------- | ---------------------------------- |
 | `Id`, `Title`, `UrlName`, `Summary`, `ArticleType` | Knowledge section listing (FR-006) |
 
 **Relationship**: No hard foreign key to Case — matched at query time via SOSL relevance search against `Case.Subject`/`Case.Description`, scoped to `PublishStatus = 'Online'` articles the running user's Knowledge visibility allows.
@@ -103,8 +105,8 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 
 **Role**: The support agent operating the workspace; also the target of Task reassignment (FR-014).
 
-| Field | Usage |
-|---|---|
+| Field                    | Usage                                               |
+| ------------------------ | --------------------------------------------------- |
 | `Id`, `Name`, `IsActive` | Task owner display and reassignment picklist/lookup |
 
 **Access control**: Every read/write above is executed in the running user's context (`WITH SECURITY_ENFORCED` / `Security.stripInaccessible`), so object/field/row-level security determines what each `User` actually sees or can change (FR-009, FR-017).

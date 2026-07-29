@@ -1,0 +1,70 @@
+<template>
+  <lightning-card title="Support Operations Console" icon-name="standard:case">
+    <template lwc:if={hasSelectedCase}>
+      <div class="slds-p-horizontal_medium slds-p-bottom_small">
+        <lightning-button
+          label="Back to Search"
+          icon-name="utility:back"
+          onclick={handleBackToSearch}
+        ></lightning-button>
+      </div>
+      <c-case-workspace case-id={selectedCaseId}></c-case-workspace>
+    </template>
+    <template lwc:else>
+      <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+        <lightning-input
+          type="search"
+          label="Search Cases"
+          placeholder="Search by case number, subject, or account..."
+          value={searchTerm}
+          onchange={handleSearchTermChange}
+        ></lightning-input>
+
+        <template lwc:if={isSearching}>
+          <lightning-spinner
+            alternative-text="Searching"
+            size="small"
+          ></lightning-spinner>
+        </template>
+
+        <template lwc:if={hasResults}>
+          <ul class="slds-has-dividers_around-space slds-m-top_small">
+            <template for:each={searchResults} for:item="result">
+              <li
+                key={result.caseId}
+                class="slds-item"
+                data-case-id={result.caseId}
+                onclick={handleSelectCase}
+              >
+                <div
+                  class="slds-media slds-media_center slds-listbox__option slds-listbox__option_entity"
+                >
+                  <div class="slds-media__body">
+                    <p class="slds-text-heading_small">
+                      {result.caseNumber} — {result.subject}
+                    </p>
+                    <p class="slds-text-body_small slds-text-color_weak">
+                      {result.accountName} · {result.status} · {result.priority}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            </template>
+          </ul>
+        </template>
+
+        <template lwc:if={showNoResults}>
+          <p class="slds-text-body_small slds-text-color_weak slds-m-top_small">
+            No matching cases found.
+          </p>
+        </template>
+
+        <template lwc:if={errorMessage}>
+          <div class="slds-text-color_error slds-m-top_small" role="alert">
+            {errorMessage}
+          </div>
+        </template>
+      </div>
+    </template>
+  </lightning-card>
+</template>

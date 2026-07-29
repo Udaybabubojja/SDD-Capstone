@@ -34,8 +34,10 @@ getSlaProgress(Id caseId) : SlaProgressDto
   - SlaProgressDto: { Boolean hasEntitlement, String entitlementName,
                       List<MilestoneDto> milestones }
   - MilestoneDto: { Id milestoneId, String milestoneTypeName, Boolean isCompleted,
-                    Datetime targetDate, Datetime completionDate,
-                    Integer timeRemainingInMins, String state }
+                    Boolean isViolated, Datetime targetDate, Datetime completionDate,
+                    String timeRemainingDisplay, String state }
+    // timeRemainingDisplay is the standard CaseMilestone.TimeRemainingInMins value,
+    // which is itself a String ("Min:Sec") — surfaced for display, not parsed.
     // state ∈ { "OnTrack", "AtRisk", "Breached", "Completed" }
   - hasEntitlement = false when Case.EntitlementId is null (Edge Case: no SLA active).
 

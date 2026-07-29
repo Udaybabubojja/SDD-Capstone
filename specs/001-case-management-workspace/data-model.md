@@ -109,7 +109,7 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 | ------------------------ | --------------------------------------------------- |
 | `Id`, `Name`, `IsActive` | Task owner display and reassignment picklist/lookup |
 
-**Access control**: Every read/write above is executed in the running user's context (`WITH SECURITY_ENFORCED` / `Security.stripInaccessible`), so object/field/row-level security determines what each `User` actually sees or can change (FR-009, FR-017).
+**Access control**: Every read/write above is executed in the running user's context (`WITH USER_MODE` / `Security.stripInaccessible`), so object/field/row-level security determines what each `User` actually sees or can change (FR-009, FR-017).
 
 ## Aggregate view model (assembled by the Service layer, not persisted)
 

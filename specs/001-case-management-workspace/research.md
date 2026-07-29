@@ -7,8 +7,9 @@
 **Rationale**: FR-012 requires a standalone app the agent navigates to, decoupled from the standard Case record page. A Lightning App + App Page is the standard, fully metadata-deployable way to achieve this (`CustomApplication`, `FlexiPage`, `CustomTab` metadata types) with no manual Setup steps beyond assigning the app via a Permission Set (also deployable).
 
 **Alternatives considered**:
-- *Record page override on Case*: rejected — explicitly ruled out by the FR-012 clarification; would also conflict with users who still want the standard Case page.
-- *Utility Bar component*: rejected — too small a form factor for the amount of information required (summary, SLA, tasks, emails, knowledge, activity).
+
+- _Record page override on Case_: rejected — explicitly ruled out by the FR-012 clarification; would also conflict with users who still want the standard Case page.
+- _Utility Bar component_: rejected — too small a form factor for the amount of information required (summary, SLA, tasks, emails, knowledge, activity).
 
 ## 2. Near-real-time refresh mechanism (FR-013, SC-006)
 
@@ -17,9 +18,10 @@
 **Rationale**: The workspace's Case-context fields (via `lightning/uiRecordApi` `getRecord`) already refresh automatically through Lightning Data Service, but Tasks, EmailMessage history, SLA/Milestone data, and the activity feed are Apex-backed aggregations that LDS does not auto-refresh. CDC gives near-real-time change notification without polling, and — unlike Platform Events requiring a custom Apex publish trigger — CDC requires no custom publishing code, keeping the implementation aligned with "use standard objects, minimize manual configuration."
 
 **Alternatives considered**:
-- *Polling (setInterval + refreshApex)*: rejected as primary mechanism — wastes API calls, introduces a lag ceiling, and the user has already asked for "automatic near-real-time" behavior. May still be used as a low-frequency fallback safety net (see below).
-- *Custom Platform Events published from Apex triggers on each object*: rejected — requires trigger-per-object custom publish logic, more moving parts and a custom event definition, when CDC gives equivalent visibility on standard objects out of the box.
-- *Lightning Message Service (LMS) alone*: not a substitute — LMS is for cross-component messaging within a page, not for detecting server-side data changes; it is still used internally for the child components to request their own refresh once CDC or LDS reports a change.
+
+- _Polling (setInterval + refreshApex)_: rejected as primary mechanism — wastes API calls, introduces a lag ceiling, and the user has already asked for "automatic near-real-time" behavior. May still be used as a low-frequency fallback safety net (see below).
+- _Custom Platform Events published from Apex triggers on each object_: rejected — requires trigger-per-object custom publish logic, more moving parts and a custom event definition, when CDC gives equivalent visibility on standard objects out of the box.
+- _Lightning Message Service (LMS) alone_: not a substitute — LMS is for cross-component messaging within a page, not for detecting server-side data changes; it is still used internally for the child components to request their own refresh once CDC or LDS reports a change.
 
 **Fallback**: A conservative periodic reconciliation refresh (e.g., every 60s) is retained as a safety net in case a CDC event is missed, so SC-006 ("within a few seconds") is not solely dependent on CDC delivery.
 
@@ -49,7 +51,7 @@
 
 ## 6. Task actions: complete / reassign (FR-014)
 
-**Decision**: Implement as targeted Apex DML (`UPDATE Task SET Status, OwnerId`) through the Task service/selector layers, executed with `WITH SECURITY_ENFORCED` (or `Security.stripInaccessible`) so FLS/permission failures surface as catchable exceptions (supports FR-017).
+**Decision**: Implement as targeted Apex DML (`UPDATE Task SET Status, OwnerId`) through the Task service/selector layers, executed with `WITH USER_MODE` (or `Security.stripInaccessible`) so FLS/permission failures surface as catchable exceptions (supports FR-017). (Originally scoped as `WITH SECURITY_ENFORCED`; a Phase 1 deployment validation dry-run confirmed that clause is fully removed on this org's API version, so all selectors use `WITH USER_MODE` instead — see Phase 1 gate-review fixes.)
 
 **Rationale**: Small, targeted updates keep the action fast (supports SC-007's 15-second target) and let existing Task validation rules/automation run normally (supports FR-018's requirement to surface validation errors rather than bypass them).
 

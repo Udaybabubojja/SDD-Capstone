@@ -51,15 +51,13 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 
 **Role**: Tracks individual SLA milestones (e.g., First Response, Resolution) against the Case.
 
-| Field                                                                                                       | Usage                                                       |
-| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `Id`, `MilestoneTypeId`, `TargetDate`, `CompletionDate`, `IsCompleted`, `IsViolated`, `TimeRemainingInMins` | SLA progress state — on-track / at-risk / breached (FR-003) |
+| Field                                                                                         | Usage                                                       |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `Id`, `MilestoneTypeId`, `TargetDate`, `CompletionDate`, `IsCompleted`, `TimeRemainingInMins` | SLA progress state — on-track / at-risk / breached (FR-003) |
 
 **Relationship**: `CaseMilestone.CaseId` → `Case` (one Case has many CaseMilestone records, one per applicable milestone type).
 
-**Field note**: `TimeRemainingInMins` is a standard **String** field ("Time Remaining (Min:Sec)"), not numeric — it is surfaced to the UI as-is for display, not parsed for state logic. `IsViolated` is a standard Boolean the entitlement process engine sets when a milestone's target is missed.
-
-**Derived state** (computed in the Service layer, not stored): `SlaState` = `Completed` (if `IsCompleted = true`); else `Breached` (if `IsViolated = true` or `TargetDate` is in the past); else `AtRisk` (if `TargetDate` is within a near-term threshold, e.g. 60 minutes — a documented simplification, since precise business-hours-aware "at risk" math is the entitlement engine's job, not something this feature reimplements); else `OnTrack`.
+**Derived state** (computed in the Selector/Service layer, not stored): `SlaState` = `Breached` (if `IsCompleted = false` and `TargetDate < now`), `AtRisk` (if `IsCompleted = false` and time remaining below a configurable threshold), `OnTrack` (otherwise), `Completed` (if `IsCompleted = true`).
 
 ## BusinessHours
 
@@ -109,7 +107,7 @@ All entities are **standard Salesforce objects**. No custom objects or fields ar
 | ------------------------ | --------------------------------------------------- |
 | `Id`, `Name`, `IsActive` | Task owner display and reassignment picklist/lookup |
 
-**Access control**: Every read/write above is executed in the running user's context (`WITH USER_MODE` / `Security.stripInaccessible`), so object/field/row-level security determines what each `User` actually sees or can change (FR-009, FR-017).
+**Access control**: Every read/write above is executed in the running user's context (`WITH SECURITY_ENFORCED` / `Security.stripInaccessible`), so object/field/row-level security determines what each `User` actually sees or can change (FR-009, FR-017).
 
 ## Aggregate view model (assembled by the Service layer, not persisted)
 

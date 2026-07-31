@@ -2,7 +2,7 @@
 
 All `@AuraEnabled` methods the workspace's LWCs depend on are exposed through a **single facade controller, `CaseWorkspaceController`**. The controller itself contains no query/DML or business logic — every method is a one-line delegation to a Service class, which in turn delegates to a Selector class, per the project's layered architecture (LWC → Apex Controller → Service Layer → Selector Layer → Standard Objects). Grouping all methods behind one controller class keeps the LWC-facing API surface centralized and avoids one controller class per UI section, while the Service/Selector layers underneath remain split by concern (Case, SLA, Task, Email, Knowledge, Activity) so business logic stays modular and independently testable.
 
-Every method enforces FLS/sharing (`WITH USER_MODE` / `Security.stripInaccessible`) in its underlying Service call and throws an `AuraHandledException` with a user-safe message on permission or validation failure (supports FR-009, FR-017, FR-018). `WITH USER_MODE` is used rather than the older `WITH SECURITY_ENFORCED`, which a Phase 1 deployment validation dry-run confirmed is fully removed ("no longer supported") on this org's API version.
+Every method enforces FLS/sharing (`WITH SECURITY_ENFORCED` / `Security.stripInaccessible`) in its underlying Service call and throws an `AuraHandledException` with a user-safe message on permission or validation failure (supports FR-009, FR-017, FR-018).
 
 ## CaseWorkspaceController
 
@@ -34,10 +34,8 @@ getSlaProgress(Id caseId) : SlaProgressDto
   - SlaProgressDto: { Boolean hasEntitlement, String entitlementName,
                       List<MilestoneDto> milestones }
   - MilestoneDto: { Id milestoneId, String milestoneTypeName, Boolean isCompleted,
-                    Boolean isViolated, Datetime targetDate, Datetime completionDate,
-                    String timeRemainingDisplay, String state }
-    // timeRemainingDisplay is the standard CaseMilestone.TimeRemainingInMins value,
-    // which is itself a String ("Min:Sec") — surfaced for display, not parsed.
+                    Datetime targetDate, Datetime completionDate,
+                    Integer timeRemainingInMins, String state }
     // state ∈ { "OnTrack", "AtRisk", "Breached", "Completed" }
   - hasEntitlement = false when Case.EntitlementId is null (Edge Case: no SLA active).
 

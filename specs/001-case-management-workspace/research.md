@@ -51,7 +51,7 @@
 
 ## 6. Task actions: complete / reassign (FR-014)
 
-**Decision**: Implement as targeted Apex DML (`UPDATE Task SET Status, OwnerId`) through the Task service/selector layers, executed with `WITH USER_MODE` (or `Security.stripInaccessible`) so FLS/permission failures surface as catchable exceptions (supports FR-017). (Originally scoped as `WITH SECURITY_ENFORCED`; a Phase 1 deployment validation dry-run confirmed that clause is fully removed on this org's API version, so all selectors use `WITH USER_MODE` instead — see Phase 1 gate-review fixes.)
+**Decision**: Implement as targeted Apex DML (`UPDATE Task SET Status, OwnerId`) through the Task service/selector layers, executed with `WITH SECURITY_ENFORCED` (or `Security.stripInaccessible`) so FLS/permission failures surface as catchable exceptions (supports FR-017).
 
 **Rationale**: Small, targeted updates keep the action fast (supports SC-007's 15-second target) and let existing Task validation rules/automation run normally (supports FR-018's requirement to surface validation errors rather than bypass them).
 

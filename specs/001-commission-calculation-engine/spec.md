@@ -53,7 +53,7 @@ A RevOps administrator needs to change the commission tier thresholds or rates w
 **Acceptance Scenarios**:
 
 1. **Given** an administrator changes a tier's rate, **When** the next Opportunity closes Won, **Then** the new rate is used for any revenue calculated within that tier.
-2. **Given** the tier configuration has gaps or overlapping ranges, **When** an Opportunity closes Won, **Then** Case creation... (N/A — no Case in this feature) the save is blocked with a clear error identifying the misconfiguration, rather than silently applying an unpredictable rate.
+2. **Given** the tier configuration has gaps or overlapping ranges, **When** an Opportunity closes Won and its rep's cumulative total falls in that gap or overlap, **Then** the save is blocked with a clear error identifying the misconfiguration, rather than silently applying an unpredictable rate.
 
 ---
 
@@ -66,6 +66,7 @@ A RevOps administrator needs to change the commission tier thresholds or rates w
 - **Opportunity closes Won with a null or negative Amount**: treated as $0 contribution to both the rep's cumulative total and that Opportunity's own commission; not an error.
 - **Rep has no rate tier configured that covers their current cumulative total** (e.g., no tier defined above a certain ceiling): the save is blocked with a clear error (see User Story 3, Acceptance Scenario 2) rather than silently leaving `Commission__c` unset or applying the highest available tier's rate to out-of-range revenue.
 - **Opportunity moves out of Closed Won and back in again**: treated as a new Closed-Won transition; recalculates as if newly closing (consistent with FR-001), using whatever the rep's cumulative total is at that later time.
+- **Opportunity created directly with Stage already set to Closed Won** (e.g., a data migration or bulk load, rather than reaching Closed Won through an update): in scope, not an exception (FR-006a) — the calculation applies identically, using the triggering operation's record order in place of Opportunity Id for same-rep sequencing within that transaction, since inserted records have no Id yet at the point ordering must be decided.
 
 ## Requirements _(mandatory)_
 
@@ -76,7 +77,8 @@ A RevOps administrator needs to change the commission tier thresholds or rates w
 - **FR-003**: When an Opportunity's Amount causes the rep's cumulative total to cross one or more tier boundaries, the commission for that Opportunity MUST be the sum of each tier's rate applied only to the portion of that Opportunity's Amount falling within that tier (graduated/marginal calculation, not a single flat rate applied to the whole deal).
 - **FR-004**: The tier schedule (ceiling and rate per tier, plus a top/unbounded tier) MUST be maintained in administrator-editable configuration, changeable without a deployment.
 - **FR-005**: If an already Closed Won Opportunity's Amount is changed, System MUST recalculate that Opportunity's own `Commission__c` using its owner's cumulative total at the time of that save; System MUST NOT recalculate any other Opportunity's already-persisted `Commission__c` as a side effect.
-- **FR-006**: When multiple Opportunities owned by the same rep transition to Closed Won within the same transaction, System MUST process them in a deterministic order (ascending Opportunity Id) and MUST calculate each one's commission against a running cumulative total that includes every same-rep Opportunity already processed earlier in that same order within that same transaction — never against a stale, pre-transaction-only cumulative total.
+- **FR-006**: When multiple Opportunities owned by the same rep transition to Closed Won within the same transaction, System MUST process them in a deterministic order — ascending Opportunity Id when updating existing records, or the order they appear in the triggering operation's record list when Opportunities are being inserted directly as Closed Won (FR-006a) — and MUST calculate each one's commission against a running cumulative total that includes every same-rep Opportunity already processed earlier in that same order within that same transaction — never against a stale, pre-transaction-only cumulative total.
+- **FR-006a**: This feature's guard and calculation logic MUST apply equally whether an Opportunity reaches Closed Won via update or via direct insert (e.g., a data migration or bulk load creating records already in Closed Won) — insert is in scope, not a separate/exempt path.
 - **FR-007**: System MUST NOT recalculate or duplicate a commission for an Opportunity save that does not represent a new transition into Closed Won and does not change Amount while already Closed Won.
 - **FR-008**: System MUST treat a null or negative Amount as $0 for both cumulative-total and commission-calculation purposes.
 - **FR-009**: If a rep's cumulative total (including the Opportunity being closed) falls outside every configured tier's range, System MUST block the save with a clear error identifying the gap, rather than leaving `Commission__c` unset or guessing a rate.

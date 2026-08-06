@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
 - [x] All acceptance scenarios are defined
@@ -31,4 +31,6 @@
 
 ## Notes
 
-- **FAIL — Requirements are testable and unambiguous**: User Story 3, Acceptance Scenario 2 contains a garbled leftover fragment ("Case creation... (N/A — no Case in this feature)") from drafting against a different template example. The scenario as written is not a coherent, testable Given/When/Then. Must be rewritten before this checklist can pass. See follow-up commit for the correction.
+- **Corrected (previously failed) — Requirements are testable and unambiguous**: User Story 3, Acceptance Scenario 2 contained a garbled leftover fragment from a different template's example; rewritten into a coherent Given/When/Then.
+- **Corrected on the same review pass — Scope is clearly bounded**: the first draft's FR-006 assumed same-rep, same-transaction ordering could always use ascending Opportunity Id, but said nothing about direct-insert-as-Closed-Won (e.g. a data migration), where inserted records have no Id yet at ordering time. Added FR-006a, refined FR-006's ordering rule to cover the insert path, and added the corresponding edge case. This was caught by re-reading the spec against its own edge-case list, not by re-running the checklist mechanically.
+- All items now pass. Spec is ready for `/speckit-plan`.

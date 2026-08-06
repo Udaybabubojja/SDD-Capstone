@@ -1,379 +1,70 @@
-# Support Operations Console
+# Meridian Cloud Works — Commission Integrity Engine
 
 ## Project Overview
 
-Support Operations Console is an enterprise Salesforce Lightning application designed to provide support agents with a unified workspace for managing customer cases.
-
-Although Salesforce provides powerful Service Cloud capabilities, users often navigate across multiple pages, related lists, and tabs to gather all the information required to resolve a customer case. This project aims to improve the user experience by consolidating critical information into a single modern Lightning Web Component (LWC) application built using Salesforce best practices.
+Meridian Cloud Works is a fictional mid-market B2B SaaS company (workflow-automation software, sold direct to enterprise customers). This project is a Salesforce capstone exercise run under the Spec-Driven Development (SDD) methodology: one non-trivial, real-world Salesforce story taken end-to-end from specification through deployment-validated, tested code.
 
 This project is developed using the Spec-Driven Development (SDD) methodology, where every feature is specified, reviewed, planned, implemented, tested, and deployed following defined engineering gates.
 
 ---
 
-# Vision
+## The Business Problem
 
-Build an enterprise-grade Salesforce application that extends the standard Service Cloud experience by providing a centralized Case Operations Workspace using primarily standard Salesforce objects and modern Salesforce development practices.
+Meridian's Sales compensation is tiered: a rep earns a higher commission rate on each successive slice of their cumulative closed-won revenue for the year (e.g. 5% on the first $50K, 7% on the next $50K, 10% above $100K). Today this is calculated manually in a spreadsheet after the fact, and it has already produced a costly mistake: two deals owned by the same rep closed within days of each other, and Finance calculated both independently against the *same* starting tier bracket — overpaying the rep because neither calculation accounted for the other deal's revenue landing in the same window.
 
-The application should demonstrate clean architecture, reusable components, maintainable Apex, modern Lightning Web Components, and production-ready engineering practices.
-
----
-
-# Problem Statement
-
-Support agents typically navigate through multiple standard Salesforce pages to access customer information.
-
-A single case investigation often requires opening:
-
-- Case Details
-- Account
-- Contact
-- Tasks
-- Email History
-- Knowledge Articles
-- SLA Information
-- Related Cases
-
-This constant navigation slows productivity and increases the average handling time.
-
-The Support Operations Console centralizes all operational information into a single workspace, allowing agents to complete their work efficiently without excessive navigation.
+RevOps wants this calculated automatically and correctly the moment a deal closes, including the case where two of a rep's deals close in the same bulk operation.
 
 ---
 
-# Project Objectives
+## Scope of This Capstone
 
-- Build a modern Salesforce Lightning application.
-- Follow the complete Spec-Driven Development lifecycle.
-- Use standard Salesforce objects wherever possible.
-- Minimize manual Salesforce configuration.
-- Demonstrate enterprise Salesforce architecture.
-- Produce production-quality Apex and Lightning Web Components.
-- Build reusable and maintainable components.
-- Follow Salesforce security and governor limit best practices.
-- Generate complete technical documentation throughout development.
+This capstone implements exactly one feature: the **Commission Calculation Engine** (see `specs/001-commission-calculation-engine/`). It is not a multi-epic product build — it is one specified, planned, implemented, and tested story, chosen to be non-trivial (a real tiered-calculation business rule plus a genuinely hard bulk-transaction edge case) while staying scoped to a focused implementation session.
 
 ---
 
-# Primary Salesforce Objects
+## Architecture
 
-The application will primarily leverage standard Salesforce objects.
+This project follows the same layered architecture regardless of feature:
 
-- Case
-- Account
-- Contact
-- User
-- Task
-- EmailMessage
-- Knowledge
-- Entitlement
-- Case Milestone
-- Business Hours
-
-No unnecessary custom objects will be introduced unless absolutely required.
-
----
-
-# Core Features
-
-## Case Operations Workspace
-
-A unified Lightning workspace displaying:
-
-- Case Summary
-- Customer Information
-- Related Tasks
-- Email Timeline
-- Knowledge Articles
-- SLA Progress
-- Related Cases
-- Owner Information
-
----
-
-## Customer Summary
-
-Display:
-
-- Account Details
-- Primary Contact
-- Open Cases
-- Recently Closed Cases
-
----
-
-## Activity Timeline
-
-Display a chronological timeline combining:
-
-- Tasks
-- Email Messages
-- Case Activities
-
----
-
-## Knowledge Workspace
-
-Display related Salesforce Knowledge Articles.
-
-Features include:
-
-- Search
-- Category Filter
-- Language Filter
-- Preview
-- Navigation
-
----
-
-## SLA Dashboard
-
-Display SLA information using Salesforce Entitlements.
-
-Display:
-
-- Current Milestone
-- Remaining Time
-- Progress Indicator
-- Business Hours
-
-The project will leverage Salesforce's standard Entitlement Management instead of implementing a custom SLA engine.
-
----
-
-## Dashboard
-
-Provide operational metrics including:
-
-- Open Cases
-- High Priority Cases
-- Overdue Cases
-- Active Tasks
-- Recently Updated Cases
-
----
-
-# Technical Architecture
-
-The project follows a layered Salesforce architecture.
-
-User
-
-↓
-
-Lightning Web Components (LWC)
-
-↓
-
+```
+Lightning Web Components
+        ↓
 Apex Controllers
-
-↓
-
+        ↓
 Service Layer
-
-↓
-
+        ↓
 Selector Layer
-
-↓
-
+        ↓
 Standard Salesforce Objects
+```
+
+Business logic stays out of the presentation layer. Trigger-driven automation follows a Trigger → Handler → Service → Selector chain, with the trigger handler acting as the entry point when no LWC/Controller caller exists.
 
 ---
 
-Architecture Patterns
+## Core Salesforce Objects
 
-- Trigger Handler Pattern
-- Service Layer Pattern
-- Selector Layer Pattern
-- Wrapper Classes
-- Utility Classes
-- Separation of Concerns
-- Bulkified Apex
-- Enterprise Coding Standards
+Standard objects only:
 
----
+- Opportunity (existing `Amount`, `CloseDate`, `StageName`, `OwnerId`)
+- A new `Commission__c` field on Opportunity to persist the calculated result
+- A new Custom Metadata Type (`Commission_Tier__mdt`) holding the admin-editable tiered rate table
 
-# Technology Stack
-
-Salesforce Platform
-
-Lightning Web Components (LWC)
-
-Apex
-
-Salesforce CLI
-
-Git
-
-Claude Code
-
-Spec Kit
-
-BMAD
-
-VS Code
+No new custom objects are introduced without explicit approval.
 
 ---
 
-# Development Methodology
+## Constraints (carried forward from prior capstone work)
 
-This project follows the complete Spec-Driven Development workflow.
-
-1. Specification
-
-2. Review
-
-3. Planning
-
-4. Review
-
-5. Task Breakdown
-
-6. Review
-
-7. Implementation
-
-8. Review
-
-9. Deployment Validation
-
-10. Deployment
-
-Each phase must be reviewed before proceeding to the next.
+- Standard Salesforce objects preferred over custom objects; Custom Metadata Type is the one pre-approved exception for admin-editable configuration.
+- Apex contains business logic; declarative config lives in Custom Metadata Type records, not Flow.
+- Do not recreate existing Salesforce features (Omni-Channel, Approval Process, Einstein/AI forecasting, CPQ, OmniStudio, etc.).
+- Manual Salesforce configuration is kept to an absolute minimum — this feature is designed to deploy entirely via source, with zero required manual Setup steps.
 
 ---
 
-# Manual Salesforce Configuration
+## Development Workflow
 
-The project intentionally minimizes manual Salesforce configuration.
+Specification → Review → Planning → Review → Task Breakdown → Review → Implementation → Testing → Deployment Validation → Deployment.
 
-Only the following configuration is expected:
-
-- Enable Entitlement Management
-- Configure Business Hours
-- Configure Entitlement Process (SLA)
-- Create Permission Set (if required)
-
-All application components including Apex, Lightning Web Components, metadata, documentation, tests, and deployment artifacts will be generated and managed through source control.
-
----
-
-# Out of Scope
-
-The following Salesforce capabilities are intentionally excluded.
-
-- Einstein AI
-- Agentforce
-- Omni-Channel
-- Service Cloud Voice
-- External Integrations
-- Data Cloud
-- CRM Analytics
-- Predictive Recommendations
-- Slack Integration
-
-The objective is to demonstrate enterprise Salesforce development rather than replicate existing Salesforce platform capabilities.
-
----
-
-# Success Criteria
-
-The application should allow a support agent to perform the majority of daily case activities from a single Lightning application while leveraging Salesforce standard objects and enterprise development patterns.
-
-The project should demonstrate:
-
-- Enterprise Architecture
-- Modern Lightning Web Components
-- Clean Apex Design
-- Reusable Components
-- Bulk-Safe Code
-- Security Best Practices
-- Complete Test Coverage
-- Spec-Driven Development
-- AI-Assisted Development using Claude Code
-
----
-
-# Current Project Status
-
-Project Setup
-✅ Completed
-
-Salesforce Developer Org
-✅ Completed
-
-Salesforce CLI Setup
-✅ Completed
-
-Git Repository
-✅ Completed
-
-Claude Code Installation
-✅ Completed
-
-Spec Kit Installation
-✅ Completed
-
-Salesforce Skills Installation
-✅ Completed
-
-BMAD Installation
-✅ Completed
-
-Project Documentation
-🔄 In Progress
-
-CLAUDE.md
-⏳ Pending
-
-Project Specification
-⏳ Pending
-
-Architecture Planning
-⏳ Pending
-
-Implementation
-⏳ Pending
-
-Testing
-⏳ Pending
-
-Deployment
-⏳ Pending
-
----
-
-# Repository Structure
-
-Support-Operations-Console/
-
-├── force-app/
-
-├── manifest/
-
-├── docs/
-
-├── specs/
-
-├── prompts/
-
-├── templates/
-
-├── checklists/
-
-├── .claude/
-
-├── .agent/
-
-├── .specify/
-
-├── CLAUDE.md
-
-├── README.md
-
-└── Submission.md
-
----
-
-# Long-Term Goal
-
-This repository will serve not only as the project for the Spec-Driven Development capstone but also as a reusable Salesforce AI Development Framework that can be adapted for future Salesforce projects by replacing project-specific business rules while retaining the architecture, standards, documentation, AI guidance, and development workflow.
+Workflow stages are not skipped. Ambiguous requirements are clarified before implementation, not assumed.

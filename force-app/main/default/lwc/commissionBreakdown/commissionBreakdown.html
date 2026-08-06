@@ -1,0 +1,62 @@
+<template>
+  <lightning-card title="Commission Breakdown" icon-name="standard:currency">
+    <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+      <template if:true={error}>
+        <p class="slds-text-color_error">{error}</p>
+      </template>
+
+      <template if:false={hasBreakdown}>
+        <template if:false={error}>
+          <p class="slds-text-color_weak">
+            No commission has been calculated for this Opportunity yet.
+          </p>
+        </template>
+      </template>
+
+      <template if:true={hasBreakdown}>
+        <p class="slds-text-heading_small slds-m-bottom_small">
+          Total Commission:
+          <lightning-formatted-number
+            value={commissionTotal}
+            format-style="currency"
+          ></lightning-formatted-number>
+        </p>
+        <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+          <thead>
+            <tr class="slds-line-height_reset">
+              <th scope="col">Tier</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Rate</th>
+              <th scope="col">Commission</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template for:each={tierSlices} for:item="slice">
+              <tr key={slice.tier}>
+                <td>{slice.tier}</td>
+                <td>
+                  <lightning-formatted-number
+                    value={slice.amount}
+                    format-style="currency"
+                  ></lightning-formatted-number>
+                </td>
+                <td>
+                  <lightning-formatted-number
+                    value={slice.rate}
+                    format-style="percent-fixed"
+                  ></lightning-formatted-number>
+                </td>
+                <td>
+                  <lightning-formatted-number
+                    value={slice.commission}
+                    format-style="currency"
+                  ></lightning-formatted-number>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </template>
+    </div>
+  </lightning-card>
+</template>

@@ -10,7 +10,7 @@ On Opportunity Closed Won, compute and persist `Commission__c` using a graduated
 
 ## Technical Context
 
-**Language/Version**: Apex, Salesforce API v62.0 (per `sfdx-project.json`)
+**Language/Version**: Apex, Salesforce API v67.0 (per `sfdx-project.json`)
 
 **Primary Dependencies**: Standard objects only — `Opportunity`, `User` (read-only, via `OwnerId`); one new Custom Metadata Type (`Commission_Tier__mdt`); one new field (`Opportunity.Commission__c`, plus a structured tier-breakdown field per FR-010 — see data-model.md). No external libraries, no Flow.
 
@@ -73,6 +73,20 @@ The calculation is implemented as a **before-update** (and before-insert, per FR
   - Null/negative Amount treated as $0 (Edge Cases).
   - Direct insert-as-Closed-Won, single record and same-rep-bulk (Edge Cases, FR-006a).
   - Bulk test: 200 Opportunities, mixed reps, in one DML, asserting exact per-record commission.
+
+## Design Rationale — Custom vs. Standard
+
+CLAUDE.md's Project Constraints require not recreating existing Salesforce features and preferring standard objects/functionality. Every custom schema or code element this plan introduces is justified below against what standard Salesforce already offers, so a reviewer never has to guess why something wasn't just configured instead of built.
+
+| Custom element                                             | Standard alternative considered                                    | Why it doesn't fit                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Commission_Tier__mdt` (Custom Metadata Type)              | Hard-coded constants in Apex; a Custom Setting                     | Hard-coded constants would violate spec FR-004 (admin-editable, no deployment). A Custom Setting is mutable-by-design (meant for per-user/per-profile runtime values you write to), which is wrong for a value that must behave as fixed, versioned, deployable configuration — CMDT is the standard Salesforce mechanism specifically for this ("admin-editable configuration that behaves like metadata, not data"), and is explicitly pre-approved for this purpose in `docs/Project_Overview`. |
+| `Opportunity.Commission__c`                                | Existing standard Opportunity fields (`Amount`, `ExpectedRevenue`) | No standard Opportunity field represents a graduated, rep-specific commission result — `Amount` is deal value, not compensation. There is no standard Salesforce "commission" concept on Opportunity outside of a licensed product (Salesforce CPQ / Revenue Cloud's incentive compensation management), which CLAUDE.md explicitly excludes (no CPQ) and which is not available in this Developer Edition trial org regardless.                                                                   |
+| `Opportunity.Commission_Tier_Breakdown__c`                 | A child object/junction (one row per tier slice)                   | Considered and rejected in research.md: a child object is disproportionate schema for a capstone-scoped feature when the breakdown is small, fixed-shape, and never independently reported on. A single structured field satisfies FR-010 (visible as data) without the extra object.                                                                                                                                                                                                              |
+| `CommissionConfigException` (custom Exception subclass)    | Throwing a generic `System.Exception` or a bare `addError` string  | Subclassing `Exception` is the standard Apex idiom for a caller to distinguish "this specific business failure" from any other runtime error via `catch (CommissionConfigException e)` — this is a language pattern, not a reimplementation of a platform feature, so there is no "existing Salesforce feature" being duplicated here.                                                                                                                                                             |
+| Apex trigger/handler/service/selector (this whole feature) | Record-Triggered Flow; Validation Rule                             | See "Architecture decision — Flow vs. Apex" above for the full justification; in short, Validation Rules cannot read/aggregate related-record data at all, and Flow has no clean way to hold a running cross-record total within one bulk transaction (spec FR-006).                                                                                                                                                                                                                               |
+
+**What was deliberately _not_ built**, to keep this from drifting into reinventing a platform feature: no incentive-compensation/CPQ-style commission product, no approval process for the calculated amount (Out of Scope), no editable override UI (Out of Scope), no custom object where a field or CMDT sufficed.
 
 ## Project Structure
 

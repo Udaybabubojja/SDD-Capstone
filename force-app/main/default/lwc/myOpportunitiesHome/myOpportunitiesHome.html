@@ -1,0 +1,80 @@
+<template>
+  <div class="rcc-page">
+    <div class="rcc-greeting">
+      <p class="rcc-eyebrow">RevOps Commission Console</p>
+      <h1>{greeting}</h1>
+      <p class="rcc-subtext">
+        Here's what's moving in your pipeline right now.
+      </p>
+    </div>
+
+    <div class="rcc-card">
+      <div class="rcc-card-header">
+        <h2><span class="rcc-icon-dot">&#9702;</span>My Opportunities</h2>
+      </div>
+
+      <template if:true={isLoading}>
+        <div class="rcc-empty">Loading your opportunities&hellip;</div>
+      </template>
+
+      <template if:true={error}>
+        <div class="rcc-empty rcc-error">{error}</div>
+      </template>
+
+      <template if:false={isLoading}>
+        <template if:true={hasRows}>
+          <table class="rcc-table">
+            <thead>
+              <tr>
+                <th>Opportunity</th>
+                <th>Account</th>
+                <th class="rcc-num">Amount</th>
+                <th class="rcc-num">Commission</th>
+                <th>Stage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template for:each={rows} for:item="row">
+                <tr key={row.id} class={row.rowClass}>
+                  <td>
+                    <a
+                      href="#"
+                      data-id={row.id}
+                      onclick={handleOpenRecord}
+                      class="rcc-link"
+                      >{row.name}</a
+                    >
+                  </td>
+                  <td class="rcc-muted">{row.accountName}</td>
+                  <td class="rcc-num rcc-tabular">
+                    <lightning-formatted-number
+                      value={row.amount}
+                      format-style="currency"
+                    ></lightning-formatted-number>
+                  </td>
+                  <td class="rcc-num rcc-tabular">
+                    <template if:true={row.hasCommission}>
+                      <lightning-formatted-number
+                        value={row.commission}
+                        format-style="currency"
+                      ></lightning-formatted-number>
+                    </template>
+                    <template if:false={row.hasCommission}>&mdash;</template>
+                  </td>
+                  <td>
+                    <span class={row.chipClass}>{row.stageName}</span>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </template>
+        <template if:false={hasRows}>
+          <div class="rcc-empty">
+            No Opportunities yet — new deals you own will show up here.
+          </div>
+        </template>
+      </template>
+    </div>
+  </div>
+</template>

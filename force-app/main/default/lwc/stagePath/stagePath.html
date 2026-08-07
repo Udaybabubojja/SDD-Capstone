@@ -1,0 +1,55 @@
+<template>
+  <div class="rcc-path-wrap">
+    <template if:true={error}>
+      <p class="rcc-error">{error}</p>
+    </template>
+
+    <template if:false={error}>
+      <div class="rcc-path-track">
+        <template for:each={steps} for:item="step">
+          <div key={step.key} class={step.cssClass}>
+            <span class="rcc-step-num">
+              <template if:true={step.showCheck}>&#10003;</template>
+            </span>
+            <span class="rcc-step-label">{step.label}</span>
+          </div>
+        </template>
+      </div>
+
+      <div class="rcc-path-actions">
+        <span class="rcc-path-hint">{hint}</span>
+        <div class="rcc-path-btns">
+          <template if:true={isClosed}>
+            <button
+              class="rcc-lost-link"
+              onclick={handleReopen}
+              disabled={isSaving}
+            >
+              Reopen Opportunity
+            </button>
+          </template>
+          <template if:false={isClosed}>
+            <template if:true={canMarkLost}>
+              <button
+                class="rcc-lost-link"
+                onclick={handleMarkLost}
+                disabled={isSaving}
+              >
+                Mark as Closed Lost
+              </button>
+            </template>
+            <template if:true={canAdvance}>
+              <button
+                class="rcc-mark-btn"
+                onclick={handleMarkComplete}
+                disabled={isSaving}
+              >
+                Mark Stage as Complete
+              </button>
+            </template>
+          </template>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>

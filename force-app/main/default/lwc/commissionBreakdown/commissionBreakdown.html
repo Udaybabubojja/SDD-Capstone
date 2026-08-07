@@ -1,62 +1,86 @@
 <template>
-  <lightning-card title="Commission Breakdown" icon-name="standard:currency">
-    <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+  <div class="rcc-card">
+    <div class="rcc-card-header">
+      <h2><span class="rcc-icon-dot">$</span>Commission Breakdown</h2>
+      <button
+        class="rcc-refresh-btn"
+        onclick={handleRefresh}
+        disabled={isRefreshing}
+      >
+        <span class={spinnerClass}>&#8635;</span>
+        <template if:true={isRefreshing}>Refreshing&hellip;</template>
+        <template if:false={isRefreshing}>Refresh</template>
+      </button>
+    </div>
+
+    <div class="rcc-card-body">
       <template if:true={error}>
-        <p class="slds-text-color_error">{error}</p>
+        <p class="rcc-error">{error}</p>
       </template>
 
-      <template if:false={hasBreakdown}>
-        <template if:false={error}>
-          <p class="slds-text-color_weak">
-            No commission has been calculated for this Opportunity yet.
-          </p>
+      <template if:true={isRefreshing}>
+        <div class="rcc-loading">
+          <span class="rcc-spinner-ring"></span>
+          Fetching the latest commission data&hellip;
+        </div>
+      </template>
+
+      <template if:false={isRefreshing}>
+        <template if:false={hasBreakdown}>
+          <template if:false={error}>
+            <p class="rcc-muted">
+              No commission has been calculated for this Opportunity yet.
+            </p>
+          </template>
+        </template>
+
+        <template if:true={hasBreakdown}>
+          <div class="rcc-commission-total">
+            <span class="rcc-amount rcc-tabular">
+              <lightning-formatted-number
+                value={commissionTotal}
+                format-style="currency"
+              ></lightning-formatted-number>
+            </span>
+            <span class="rcc-label">total commission on this deal</span>
+          </div>
+          <table class="rcc-tiers">
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th class="rcc-num">Amount</th>
+                <th class="rcc-num">Rate</th>
+                <th class="rcc-num">Commission</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template for:each={tierSlices} for:item="slice">
+                <tr key={slice.key}>
+                  <td><span class={slice.pillClass}>{slice.tier}</span></td>
+                  <td class="rcc-num rcc-tabular">
+                    <lightning-formatted-number
+                      value={slice.amount}
+                      format-style="currency"
+                    ></lightning-formatted-number>
+                  </td>
+                  <td class="rcc-num rcc-tabular">
+                    <lightning-formatted-number
+                      value={slice.rate}
+                      format-style="percent-fixed"
+                    ></lightning-formatted-number>
+                  </td>
+                  <td class="rcc-num rcc-tabular">
+                    <lightning-formatted-number
+                      value={slice.commission}
+                      format-style="currency"
+                    ></lightning-formatted-number>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
         </template>
       </template>
-
-      <template if:true={hasBreakdown}>
-        <p class="slds-text-heading_small slds-m-bottom_small">
-          Total Commission:
-          <lightning-formatted-number
-            value={commissionTotal}
-            format-style="currency"
-          ></lightning-formatted-number>
-        </p>
-        <table class="slds-table slds-table_bordered slds-table_cell-buffer">
-          <thead>
-            <tr class="slds-line-height_reset">
-              <th scope="col">Tier</th>
-              <th scope="col">Amount</th>
-              <th scope="col">Rate</th>
-              <th scope="col">Commission</th>
-            </tr>
-          </thead>
-          <tbody>
-            <template for:each={tierSlices} for:item="slice">
-              <tr key={slice.tier}>
-                <td>{slice.tier}</td>
-                <td>
-                  <lightning-formatted-number
-                    value={slice.amount}
-                    format-style="currency"
-                  ></lightning-formatted-number>
-                </td>
-                <td>
-                  <lightning-formatted-number
-                    value={slice.rate}
-                    format-style="percent-fixed"
-                  ></lightning-formatted-number>
-                </td>
-                <td>
-                  <lightning-formatted-number
-                    value={slice.commission}
-                    format-style="currency"
-                  ></lightning-formatted-number>
-                </td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
-      </template>
     </div>
-  </lightning-card>
+  </div>
 </template>

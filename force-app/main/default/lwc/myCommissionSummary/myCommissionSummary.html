@@ -1,0 +1,33 @@
+<template>
+  <div class="rcc-kpi-card">
+    <div class="rcc-kpi-header">
+      <p class="rcc-eyebrow">My Commission</p>
+      <h2>This Year</h2>
+      <p class="rcc-kpi-sub">
+        Jan 1 &ndash; Dec 31, {currentYear} &middot; your Closed Won deals only
+      </p>
+    </div>
+
+    <template if:true={error}>
+      <div class="rcc-kpi-error">{error}</div>
+    </template>
+
+    <template if:false={error}>
+      <div class="rcc-kpi-stats">
+        <div class="rcc-kpi-stat">
+          <div class="rcc-kpi-value rcc-tabular">
+            <lightning-formatted-number
+              value={totalCommission}
+              format-style="currency"
+            ></lightning-formatted-number>
+          </div>
+          <div class="rcc-kpi-caption">Total commission</div>
+        </div>
+        <div class="rcc-kpi-stat">
+          <div class="rcc-kpi-value rcc-tabular">{dealCount}</div>
+          <div class="rcc-kpi-caption">Deals closed</div>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>

@@ -1,0 +1,192 @@
+:host {
+  --rcc-accent: #1f2a56;
+  --rcc-accent-light: #364278;
+  --rcc-accent-deep: #141b3d;
+  --rcc-warm: #a9812e;
+  --rcc-warm-bg: #f5eedc;
+  --rcc-good: #2f7d4f;
+  --rcc-good-bg: #e7f2eb;
+  --rcc-critical: #b3453e;
+  --rcc-critical-bg: #f7e9e8;
+  --rcc-violet: #6b5b95;
+  --rcc-violet-bg: #ede9f5;
+  --rcc-ink: #1b2340;
+  --rcc-ink-soft: #565f7e;
+  --rcc-ink-mute: #8890a8;
+  --rcc-surface: #f6f5f2;
+  --rcc-border: #e4e1d8;
+}
+
+.rcc-page {
+  font-family:
+    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--rcc-ink);
+  padding: 32px 24px 40px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.rcc-glass {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 16px 40px rgba(31, 42, 86, 0.1);
+}
+
+.rcc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.rcc-greeting {
+  margin-bottom: 18px;
+}
+
+.rcc-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rcc-accent);
+  margin: 0 0 4px;
+}
+
+.rcc-greeting h1 {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+  color: var(--rcc-ink);
+}
+
+.rcc-subtext {
+  font-size: 13px;
+  color: var(--rcc-ink-soft);
+  margin: 0;
+}
+
+.rcc-card {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.rcc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(31, 42, 86, 0.08);
+}
+
+.rcc-card-header h2 {
+  font-size: 14px;
+  font-weight: 800;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--rcc-accent);
+}
+
+.rcc-header-icon {
+  --slds-c-icon-color-background: #c1580c;
+}
+
+.rcc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.rcc-table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rcc-accent);
+  font-weight: 800;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(31, 42, 86, 0.1);
+}
+
+.rcc-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(31, 42, 86, 0.06);
+  color: var(--rcc-ink);
+}
+
+.rcc-table tr:last-child td {
+  border-bottom: none;
+}
+
+.rcc-num,
+.rcc-table th.rcc-num {
+  text-align: right;
+}
+
+.rcc-link {
+  color: var(--rcc-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rcc-link:hover {
+  text-decoration: underline;
+}
+
+.rcc-muted {
+  color: var(--rcc-ink-soft);
+  font-size: 12.5px;
+}
+
+.rcc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 100px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.rcc-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.rcc-chip-won {
+  background-color: var(--rcc-good-bg);
+  color: var(--rcc-good);
+}
+
+.rcc-chip-lost {
+  background-color: var(--rcc-critical-bg);
+  color: var(--rcc-critical);
+}
+
+.rcc-chip-open {
+  background-color: var(--rcc-warm-bg);
+  color: var(--rcc-warm);
+}
+
+.rcc-chip-negotiation {
+  background-color: var(--rcc-violet-bg);
+  color: var(--rcc-violet);
+}
+
+.rcc-empty {
+  padding: 30px 18px;
+  text-align: center;
+  color: var(--rcc-ink-mute);
+  font-size: 13px;
+}
+
+.rcc-error {
+  color: var(--rcc-critical);
+}

@@ -1,0 +1,137 @@
+:host {
+  --rcc-navy: #1f2a56;
+  --rcc-navy-deep: #141b3d;
+  --rcc-gold: #0b5cff;
+  --rcc-gold-bg: #e6edff;
+  --rcc-ink: #1b2340;
+  --rcc-ink-soft: #565f7e;
+  --rcc-critical: #b3453e;
+  --rcc-border: #e4e1d8;
+  --rcc-surface: #f6f5f2;
+}
+
+.rcc-card {
+  font-family:
+    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--rcc-ink);
+  background: #fff;
+  border: 1px solid var(--rcc-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(20, 25, 45, 0.06);
+  overflow: hidden;
+}
+
+.rcc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.rcc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--rcc-border);
+}
+
+.rcc-card-header h2 {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--rcc-ink);
+}
+
+.rcc-accent-bar {
+  width: 3px;
+  align-self: stretch;
+  background: var(--rcc-gold);
+  border-radius: 2px;
+}
+
+.rcc-icon-refresh {
+  --sds-c-icon-color-foreground-default: var(--rcc-ink-soft);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--rcc-border);
+  background: var(--rcc-surface);
+}
+
+.rcc-card-body {
+  padding: 18px 16px;
+}
+
+.rcc-commission-total {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.rcc-amount {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--rcc-navy-deep);
+  letter-spacing: -0.01em;
+}
+
+.rcc-label {
+  font-size: 12px;
+  color: var(--rcc-ink-soft);
+}
+
+.rcc-muted {
+  color: var(--rcc-ink-soft);
+  font-size: 13px;
+}
+
+.rcc-tiers {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.rcc-tiers th {
+  text-align: left;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rcc-ink-soft);
+  font-weight: 700;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rcc-border);
+}
+
+.rcc-tiers td {
+  padding: 10px;
+  border-bottom: 1px solid var(--rcc-border);
+}
+
+.rcc-tiers tr:last-child td {
+  border-bottom: none;
+}
+
+.rcc-num,
+.rcc-tiers th.rcc-num {
+  text-align: right;
+}
+
+.rcc-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: var(--rcc-gold-bg);
+  color: var(--rcc-gold);
+}
+
+.rcc-error {
+  color: var(--rcc-critical);
+  font-size: 13px;
+}

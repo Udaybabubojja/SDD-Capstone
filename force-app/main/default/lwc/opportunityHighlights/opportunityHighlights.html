@@ -1,0 +1,52 @@
+<template>
+  <div class="rcc-highlights">
+    <template if:true={error}>
+      <p class="rcc-error">{error}</p>
+    </template>
+
+    <template if:false={error}>
+      <div class="rcc-hl-top">
+        <div class="rcc-hl-name-row">
+          <span class="rcc-hl-name-bar"></span>
+          <div>
+            <p class="rcc-hl-eyebrow">Opportunity</p>
+            <h1 class="rcc-hl-name">{name}</h1>
+          </div>
+        </div>
+        <span class={stageChipClass}>{stageName}</span>
+      </div>
+
+      <div class="rcc-hl-meta">
+        <div class="rcc-hl-field">
+          <span class="rcc-hl-label">Account</span>
+          <a href="#" onclick={handleAccountClick} class="rcc-hl-link"
+            >{accountName}</a
+          >
+        </div>
+        <div class="rcc-hl-field">
+          <span class="rcc-hl-label">Amount</span>
+          <lightning-formatted-number
+            class="rcc-hl-value"
+            value={amount}
+            format-style="currency"
+          ></lightning-formatted-number>
+        </div>
+        <div class="rcc-hl-field">
+          <span class="rcc-hl-label">Close Date</span>
+          <lightning-formatted-date-time
+            class="rcc-hl-value"
+            value={closeDate}
+            year="numeric"
+            month="short"
+            day="2-digit"
+            time-zone="UTC"
+          ></lightning-formatted-date-time>
+        </div>
+        <div class="rcc-hl-field">
+          <span class="rcc-hl-label">Owner</span>
+          <span class="rcc-hl-value">{ownerName}</span>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>

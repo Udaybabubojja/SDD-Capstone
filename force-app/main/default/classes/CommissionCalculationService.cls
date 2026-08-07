@@ -6,9 +6,13 @@
  */
 public with sharing class CommissionCalculationService {
   public class TierSlice {
+    @AuraEnabled
     public Integer tier;
+    @AuraEnabled
     public Decimal amount;
+    @AuraEnabled
     public Decimal rate;
+    @AuraEnabled
     public Decimal commission;
   }
 

@@ -1,0 +1,141 @@
+<template>
+  <div class="rcc-page" style={pageStyle}>
+    <div class="rcc-greeting">
+      <p class="rcc-eyebrow">Reports &middot; My Deals Only</p>
+      <h1>How your pipeline is converting</h1>
+      <p class="rcc-subtext">
+        Scoped to your own Opportunities, this calendar year.
+      </p>
+    </div>
+
+    <template if:true={error}>
+      <div class="rcc-card"><div class="rcc-empty rcc-error">{error}</div></div>
+    </template>
+
+    <template if:false={error}>
+      <div class="rcc-reports-grid">
+        <div class="rcc-card">
+          <div class="rcc-card-header">
+            <h2>
+              <lightning-icon
+                icon-name="utility:metrics"
+                size="x-small"
+              ></lightning-icon
+              ><span>Win Rate</span>
+            </h2>
+          </div>
+          <div class="rcc-meter-wrap">
+            <template if:true={hasDeals}>
+              <div class="rcc-meter-figure">
+                <svg width="168" height="168" viewBox="0 0 168 168">
+                  <circle
+                    cx="84"
+                    cy="84"
+                    r="70"
+                    fill="none"
+                    stroke="#e4e1d8"
+                    stroke-width="16"
+                  ></circle>
+                  <circle
+                    cx="84"
+                    cy="84"
+                    r="70"
+                    fill="none"
+                    stroke="#2f7d4f"
+                    stroke-width="16"
+                    stroke-linecap="round"
+                    stroke-dasharray={meterDashArray}
+                    stroke-dashoffset={meterDashOffset}
+                    transform="rotate(-90 84 84)"
+                  ></circle>
+                </svg>
+                <div class="rcc-meter-center">
+                  <span class="rcc-pct rcc-tabular">{winRatePct}%</span>
+                  <span class="rcc-meter-lbl">win rate</span>
+                </div>
+              </div>
+              <div class="rcc-meter-legend">
+                <span class="rcc-legend-item">
+                  <span class="rcc-dot rcc-dot-good"></span>Won
+                  <span class="rcc-tabular">{wonCount}</span>
+                </span>
+                <span class="rcc-legend-item">
+                  <span class="rcc-dot rcc-dot-critical"></span>Lost
+                  <span class="rcc-tabular">{lostCount}</span>
+                </span>
+              </div>
+            </template>
+            <template if:false={hasDeals}>
+              <div class="rcc-empty">
+                No Closed Won or Closed Lost deals yet this year.
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div class="rcc-card">
+          <div class="rcc-card-header">
+            <h2>
+              <lightning-icon
+                icon-name="utility:date_input"
+                size="x-small"
+              ></lightning-icon
+              ><span>Commission by Month</span>
+            </h2>
+          </div>
+          <div class="rcc-bars">
+            <template for:each={monthBars} for:item="bar">
+              <div key={bar.key} class={bar.cssClass}>
+                <span class="rcc-bar-m">{bar.label}</span>
+                <div class="rcc-bar-track">
+                  <div class="rcc-bar-fill" style={bar.widthStyle}></div>
+                </div>
+                <span class="rcc-bar-v rcc-tabular">
+                  <lightning-formatted-number
+                    value={bar.value}
+                    format-style="currency"
+                  ></lightning-formatted-number>
+                </span>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div class="rcc-card rcc-span-2">
+          <div class="rcc-card-header">
+            <h2>
+              <lightning-icon
+                icon-name="utility:money"
+                size="x-small"
+              ></lightning-icon
+              ><span>Commission by Tier</span>
+            </h2>
+          </div>
+          <div class="rcc-bars">
+            <template if:true={hasTierData}>
+              <template for:each={tierBars} for:item="bar">
+                <div key={bar.key} class={bar.cssClass}>
+                  <span class="rcc-bar-m">{bar.label}</span>
+                  <div class="rcc-bar-track">
+                    <div class="rcc-bar-fill" style={bar.widthStyle}></div>
+                  </div>
+                  <span class="rcc-bar-v rcc-tabular">
+                    <lightning-formatted-number
+                      value={bar.value}
+                      format-style="currency"
+                    ></lightning-formatted-number>
+                  </span>
+                </div>
+              </template>
+            </template>
+            <template if:false={hasTierData}>
+              <div class="rcc-empty">
+                No Closed Won commission yet this year.
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>

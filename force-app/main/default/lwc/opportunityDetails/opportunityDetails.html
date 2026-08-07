@@ -1,0 +1,16 @@
+<template>
+  <div class="rcc-card">
+    <div class="rcc-card-header">
+      <span class="rcc-accent-bar"></span>
+      <h2>Opportunity Information</h2>
+    </div>
+    <div class="rcc-card-body">
+      <lightning-record-form
+        record-id={recordId}
+        object-api-name="Opportunity"
+        fields={fields}
+        columns="2"
+      ></lightning-record-form>
+    </div>
+  </div>
+</template>

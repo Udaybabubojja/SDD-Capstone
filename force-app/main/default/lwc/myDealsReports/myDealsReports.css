@@ -1,14 +1,14 @@
 :host {
-  --rcc-accent: #2f6fed;
-  --rcc-accent-light: #5b9bff;
-  --rcc-accent-deep: #1b4fc4;
-  --rcc-good: #16a34a;
-  --rcc-critical: #e1443c;
-  --rcc-ink: #14171f;
-  --rcc-ink-soft: #5b6472;
-  --rcc-ink-mute: #8a93a6;
-  --rcc-surface: #f4f7fd;
-  --rcc-border: #e3e9f6;
+  --rcc-accent: #1f2a56;
+  --rcc-accent-light: #364278;
+  --rcc-accent-deep: #141b3d;
+  --rcc-good: #2f7d4f;
+  --rcc-critical: #b3453e;
+  --rcc-ink: #1b2340;
+  --rcc-ink-soft: #565f7e;
+  --rcc-ink-mute: #8890a8;
+  --rcc-surface: #f6f5f2;
+  --rcc-border: #e4e1d8;
 }
 
 .rcc-page {

@@ -1,13 +1,15 @@
 :host {
-  --rcc-accent: #2f6fed;
-  --rcc-accent-light: #5b9bff;
-  --rcc-accent-deep: #1b4fc4;
-  --rcc-good: #16a34a;
-  --rcc-good-light: #4ade80;
-  --rcc-good-bg: #e7f7ed;
-  --rcc-critical: #e1443c;
-  --rcc-ink-mute: #8a93a6;
-  --rcc-border: #e3e9f6;
+  --slds-c-button-brand-color-background: #1f2a56;
+  --slds-c-button-brand-color-background-hover: #141b3d;
+  --slds-c-button-brand-color-border: #1f2a56;
+  --rcc-navy: #1f2a56;
+  --rcc-navy-deep: #141b3d;
+  --rcc-good: #2f7d4f;
+  --rcc-good-bg: #e7f2eb;
+  --rcc-critical: #b3453e;
+  --rcc-ink-mute: #8890a8;
+  --rcc-surface: #f6f5f2;
+  --rcc-border: #e4e1d8;
 }
 
 .rcc-path-wrap {
@@ -15,80 +17,62 @@
     -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background: #fff;
   border: 1px solid var(--rcc-border);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 16px 18px;
   margin-bottom: 16px;
 }
 
 .rcc-path-track {
   display: flex;
-  align-items: stretch;
-  gap: 4px;
 }
 
-.rcc-step {
+.rcc-chevron {
+  position: relative;
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 42px;
-  font-size: 12.5px;
+  gap: 6px;
+  height: 40px;
+  font-size: 12px;
   font-weight: 700;
-  border-radius: 8px;
-  text-align: center;
+  color: var(--rcc-ink-mute);
+  background: var(--rcc-surface);
+  margin-right: 6px;
+  clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%, 12% 50%);
 }
 
-.rcc-step-num {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+.rcc-chevron:first-child {
+  clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
 }
 
-.rcc-step-done {
+.rcc-chevron:last-child {
+  margin-right: 0;
+}
+
+.rcc-chevron-done {
   background: var(--rcc-good-bg);
   color: var(--rcc-good);
 }
 
-.rcc-step-done .rcc-step-num {
+.rcc-chevron-current {
+  background: var(--rcc-navy);
+  color: #fff;
+  font-weight: 800;
+}
+
+.rcc-chevron-upcoming {
+  color: var(--rcc-ink-mute);
+}
+
+.rcc-chevron-won {
   background: var(--rcc-good);
-}
-
-.rcc-step-current {
-  background: linear-gradient(
-    120deg,
-    var(--rcc-accent-deep),
-    var(--rcc-accent) 60%,
-    var(--rcc-accent-light)
-  );
-  color: #fff;
-  flex: 1.3;
-}
-
-.rcc-step-current .rcc-step-num {
-  background: rgba(255, 255, 255, 0.25);
-}
-
-.rcc-step-won {
-  background: linear-gradient(120deg, var(--rcc-good), var(--rcc-good-light));
   color: #fff;
 }
 
-.rcc-step-won .rcc-step-num {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.rcc-step-lost {
-  background: linear-gradient(120deg, #b3352f, var(--rcc-critical));
+.rcc-chevron-lost {
+  background: var(--rcc-critical);
   color: #fff;
-}
-
-.rcc-step-lost .rcc-step-num {
-  background: rgba(255, 255, 255, 0.3);
 }
 
 .rcc-path-actions {
@@ -107,7 +91,8 @@
 
 .rcc-path-btns {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 16px;
 }
 
 .rcc-error {

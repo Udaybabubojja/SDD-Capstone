@@ -1,8 +1,8 @@
 :host {
-  --rcc-accent: #2f6fed;
-  --rcc-accent-light: #5b9bff;
-  --rcc-accent-deep: #1b4fc4;
-  --rcc-critical: #e1443c;
+  --rcc-accent: #1f2a56;
+  --rcc-accent-light: #364278;
+  --rcc-accent-deep: #141b3d;
+  --rcc-critical: #b3453e;
 }
 
 .rcc-kpi-card {

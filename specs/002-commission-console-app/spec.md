@@ -87,15 +87,16 @@ A user viewing an Opportunity wants to see and advance its sales stage using a v
 
 **Why this priority**: Directly requested UI, and a natural pairing with the existing Commission Breakdown card on the same record page — but it's a visual/interaction layer over data that already exists (`Opportunity.StageName`), so it ranks alongside the other P2 stories rather than above the app container.
 
-**Independent Test**: On an open Opportunity, the path shows every stage up to and including the current one, with completed stages checked and the current stage visually distinct; clicking "Mark Stage as Complete" advances the Opportunity to the next stage; on a Closed Won/Lost Opportunity, the path shows that end state with a "Reopen" action instead.
+**Independent Test**: On an open Opportunity, the path shows every open (non-closed) stage up to and including the current one as connected arrow segments, plus a trailing "Closed" segment representing the close action; clicking the primary action advances to the next open stage, except from the last open stage, where it opens a choice popup instead of silently picking a closed stage; on a Closed Won/Lost Opportunity, the path shows that end state with a "Reopen" action instead.
 
 **Acceptance Scenarios**:
 
-1. **Given** an open Opportunity at a non-final stage, **When** the record page loads, **Then** the path shows all stages up to the object's current one, with prior stages marked complete and the current stage highlighted.
-2. **Given** an open Opportunity, **When** the user clicks "Mark Stage as Complete," **Then** `StageName` advances to the next stage in the picklist's defined order and the path re-renders to reflect it.
-3. **Given** an open Opportunity, **When** the user clicks "Mark as Closed Lost," **Then** `StageName` is set to the org's Closed Lost stage.
-4. **Given** a Closed Won or Closed Lost Opportunity, **When** the record page loads, **Then** the path shows that closed state (not a mid-pipeline view) with a single "Reopen Opportunity" action, and no "Mark Stage as Complete" control.
-5. **Given** a Closed Opportunity, **When** the user clicks "Reopen Opportunity," **Then** `StageName` is set back to the org's first (default) open stage.
+1. **Given** an open Opportunity at a non-final open stage, **When** the record page loads, **Then** the path shows all open stages up to the object's current one as arrow segments, with prior stages checked and the current stage visually distinct, plus a trailing "Closed" segment.
+2. **Given** an open Opportunity NOT at the last open stage, **When** the user clicks "Mark Stage as Complete," **Then** `StageName` advances to the next open stage in the picklist's defined order — never directly to a closed stage.
+3. **Given** an open Opportunity AT the last open stage, **When** the user clicks the primary action (labeled "Close Opportunity"), **Then** a popup appears offering exactly two choices — the org's Closed Won and Closed Lost stage labels — and `StageName` is set to whichever the user picks; canceling the popup leaves `StageName` unchanged.
+4. **Given** an open Opportunity NOT yet at the last open stage, **When** the user clicks the secondary "Close Early" action, **Then** the same choice popup appears, allowing the deal to close before reaching the final open stage.
+5. **Given** a Closed Won or Closed Lost Opportunity, **When** the record page loads, **Then** the path shows that closed state (a single full-width segment, not a mid-pipeline view) with a single "Reopen Opportunity" action, and no "Mark Stage as Complete" control.
+6. **Given** a Closed Opportunity, **When** the user clicks "Reopen Opportunity," **Then** `StageName` is set back to the org's first (default) open stage.
 
 ---
 
@@ -127,19 +128,21 @@ A user wants to see how their own pipeline is converting and how their commissio
 ### Functional Requirements
 
 - **FR-001**: System MUST provide a dedicated Lightning App ("RevOps Commission Console") distinct from the standard Sales app, containing at least an Opportunities tab.
-- **FR-002**: The existing `commissionBreakdown` component MUST gain a manual refresh affordance that re-invokes its wired Apex data via `refreshApex`, without a full page reload.
-- **FR-003**: The refresh affordance MUST show a visible loading state while in flight and MUST disable itself to prevent concurrent duplicate calls.
+- **FR-002**: The existing `commissionBreakdown` component MUST gain a manual refresh affordance (an icon-only control, not a labeled button) that re-invokes its wired data source without a full page reload, and MUST auto-update whenever any component on the page changes the underlying record (revised: implemented via a direct `lightning/uiRecordApi` `getRecord` wire on the record's own fields, not the original Apex-wire design — see plan.md's revised design decision).
+- **FR-003**: The refresh affordance MUST disable itself while a refresh is in flight.
 - **FR-004**: A new read-only summary view MUST show the running user's total `Commission__c` and count of Closed Won Opportunities for the current calendar year.
 - **FR-005**: The summary view's calendar-year window MUST match specs/001's definition (Jan 1–Dec 31) exactly.
 - **FR-006**: The summary view MUST always reflect the running user's own data; it is not parameterized to view another user's totals.
 - **FR-007**: No new Salesforce object, standard or custom, is introduced. The existing commission calculation trigger (`OpportunityCommissionTrigger`), its handler (`OpportunityCommissionTriggerHandler`), the service (`CommissionCalculationService`), both selectors (`CommissionRateSelector`, `ClosedWonRevenueSelector`), and every existing test class for these (specs/001) remain functionally unchanged — this feature adds new files; it does not edit any of them.
 - **FR-008**: The Home tab MUST display a personal greeting and a table of the running user's own Opportunities (Name, Account, Amount, Commission, Stage), scoped the same way as FR-006 (own data only).
 - **FR-009**: The Home table's Stage column MUST be read-only; no control in that table may change `StageName`. Clicking an Opportunity's Name MUST navigate to and open that record on the Opportunities tab.
-- **FR-010**: The Opportunity record page MUST show a themed stage-progression control (not the standard Path component) reflecting the record's current `StageName`, with prior stages marked complete and the current stage visually distinct.
-- **FR-011**: The stage-progression control MUST support advancing to the next stage ("Mark Stage as Complete"), setting Closed Lost ("Mark as Closed Lost") from any open stage, and reopening a closed Opportunity back to the org's default open stage ("Reopen Opportunity") — each via a real `StageName` update, not a display-only mock.
+- **FR-010**: The Opportunity record page MUST show a themed, arrow/chevron-style stage-progression control (not the standard Path component) reflecting the record's current `StageName`, with prior open stages marked complete and the current stage visually distinct.
+- **FR-011**: The stage-progression control MUST support advancing to the next open stage ("Mark Stage as Complete"), reopening a closed Opportunity back to the org's default open stage ("Reopen Opportunity"), and closing the Opportunity — each via a real `StageName` update, not a display-only mock.
+- **FR-011a**: Closing an Opportunity (whether triggered from the last open stage's primary action or an earlier stage's "Close Early" action) MUST present a choice between the org's Closed Won and Closed Lost stage values via a popup, rather than silently advancing into a closed stage — canceling the popup MUST leave `StageName` unchanged.
 - **FR-012**: On a Closed Won or Closed Lost Opportunity, the stage-progression control MUST show that closed end state and only the "Reopen Opportunity" action — never "Mark Stage as Complete" alongside a closed state.
 - **FR-013**: The Reports tab MUST show, scoped to the running user's own Opportunities for the current calendar year: a Won-vs-Lost win-rate indicator, a Commission by Month bar chart, and a Commission by Tier bar chart.
 - **FR-014**: Every Reports tab visualization MUST handle a zero-data state (no matching Opportunities) by rendering as empty/zero, never as an error.
+- **FR-015**: The Opportunity record page MUST show a themed Details section for viewing and editing standard Opportunity fields (Account, Owner, Amount, Close Date, Stage, Type), visually consistent with the rest of this app rather than left as unthemed default styling.
 
 ### Key Entities
 

@@ -1,24 +1,23 @@
 :host {
-  --rcc-accent: #2f6fed;
-  --rcc-accent-light: #5b9bff;
-  --rcc-accent-deep: #1b4fc4;
-  --rcc-ink: #14171f;
-  --rcc-ink-soft: #5b6472;
-  --rcc-critical: #e1443c;
-  --rcc-border: #e3e9f6;
+  --rcc-navy: #1f2a56;
+  --rcc-navy-deep: #141b3d;
+  --rcc-gold: #a9812e;
+  --rcc-gold-bg: #f5eedc;
+  --rcc-ink: #1b2340;
+  --rcc-ink-soft: #565f7e;
+  --rcc-critical: #b3453e;
+  --rcc-border: #e4e1d8;
+  --rcc-surface: #f6f5f2;
 }
 
 .rcc-card {
   font-family:
     -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--rcc-ink);
-  background: linear-gradient(
-    135deg,
-    var(--rcc-accent-deep),
-    var(--rcc-accent) 60%,
-    var(--rcc-accent-light)
-  );
-  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--rcc-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(20, 25, 45, 0.06);
   overflow: hidden;
 }
 
@@ -30,42 +29,56 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--rcc-border);
 }
 
 .rcc-card-header h2 {
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 700;
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: #fff;
+  gap: 9px;
+  color: var(--rcc-ink);
+}
+
+.rcc-accent-bar {
+  width: 3px;
+  align-self: stretch;
+  background: var(--rcc-gold);
+  border-radius: 2px;
+}
+
+.rcc-icon-refresh {
+  --sds-c-icon-color-foreground-default: var(--rcc-ink-soft);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--rcc-border);
+  background: var(--rcc-surface);
 }
 
 .rcc-card-body {
-  padding: 20px;
-  background: #fff;
-  color: var(--rcc-ink);
-  border-radius: 0 0 12px 12px;
+  padding: 18px 16px;
 }
 
 .rcc-commission-total {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  margin-bottom: 18px;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .rcc-amount {
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 800;
-  letter-spacing: -0.015em;
+  color: var(--rcc-navy-deep);
+  letter-spacing: -0.01em;
 }
 
 .rcc-label {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--rcc-ink-soft);
 }
 
@@ -77,22 +90,22 @@
 .rcc-tiers {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 .rcc-tiers th {
   text-align: left;
-  font-size: 11px;
+  font-size: 10.5px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--rcc-ink-soft);
   font-weight: 700;
-  padding: 9px 12px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--rcc-border);
 }
 
 .rcc-tiers td {
-  padding: 12px 12px;
+  padding: 10px;
   border-bottom: 1px solid var(--rcc-border);
 }
 
@@ -109,24 +122,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
-  color: #fff;
-}
-
-.rcc-pill-t1 {
-  background: var(--rcc-accent);
-}
-
-.rcc-pill-t2 {
-  background: #ff7a45;
-}
-
-.rcc-pill-t3 {
-  background: #16a34a;
+  background: var(--rcc-gold-bg);
+  color: var(--rcc-gold);
 }
 
 .rcc-error {

@@ -1,0 +1,39 @@
+<template>
+  <lightning-modal-header
+    label="Close this Opportunity"
+  ></lightning-modal-header>
+  <lightning-modal-body>
+    <p class="rcc-modal-sub">
+      Choose the outcome — this can be changed later by reopening the deal.
+    </p>
+    <div class="rcc-modal-choices">
+      <button
+        class="rcc-choice rcc-choice-won"
+        data-value={wonValue}
+        onclick={handleChoose}
+      >
+        <lightning-icon
+          icon-name="utility:success"
+          size="x-small"
+          variant="success"
+        ></lightning-icon>
+        <span>{wonLabel}</span>
+      </button>
+      <button
+        class="rcc-choice rcc-choice-lost"
+        data-value={lostValue}
+        onclick={handleChoose}
+      >
+        <lightning-icon
+          icon-name="utility:close"
+          size="x-small"
+          variant="error"
+        ></lightning-icon>
+        <span>{lostLabel}</span>
+      </button>
+    </div>
+  </lightning-modal-body>
+  <lightning-modal-footer>
+    <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+  </lightning-modal-footer>
+</template>

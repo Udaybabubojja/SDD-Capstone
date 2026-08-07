@@ -1,0 +1,44 @@
+.rcc-modal-sub {
+  font-size: 12.5px;
+  color: #565f7e;
+  margin: 0 0 16px;
+}
+
+.rcc-modal-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rcc-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1.5px solid #e4e1d8;
+  border-radius: 8px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  background: #fff;
+  width: 100%;
+  text-align: left;
+}
+
+.rcc-choice-won {
+  color: #2f7d4f;
+}
+
+.rcc-choice-won:hover {
+  border-color: #2f7d4f;
+  background: #e7f2eb;
+}
+
+.rcc-choice-lost {
+  color: #b3453e;
+}
+
+.rcc-choice-lost:hover {
+  border-color: #b3453e;
+  background: #f7e9e8;
+}

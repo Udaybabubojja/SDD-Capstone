@@ -2,20 +2,18 @@
   <div class="rcc-card">
     <div class="rcc-card-header">
       <h2>
-        <lightning-icon
-          icon-name="utility:money"
-          size="x-small"
-          variant="inverse"
-        ></lightning-icon>
+        <span class="rcc-accent-bar"></span>
         <span>Commission Breakdown</span>
       </h2>
-      <lightning-button
-        variant="inverse"
-        label={refreshLabel}
+      <lightning-button-icon
         icon-name="utility:refresh"
+        variant="border-filled"
+        alternative-text={refreshLabel}
+        title={refreshLabel}
+        class="rcc-icon-refresh"
         onclick={handleRefresh}
         disabled={isRefreshing}
-      ></lightning-button>
+      ></lightning-button-icon>
     </div>
 
     <div class="rcc-card-body">
@@ -52,7 +50,7 @@
             <tbody>
               <template for:each={tierSlices} for:item="slice">
                 <tr key={slice.key}>
-                  <td><span class={slice.pillClass}>{slice.tier}</span></td>
+                  <td><span class="rcc-tier-pill">{slice.tier}</span></td>
                   <td class="rcc-num rcc-tabular">
                     <lightning-formatted-number
                       value={slice.amount}

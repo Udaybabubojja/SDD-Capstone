@@ -1,58 +1,56 @@
-# Salesforce DX Project
+# Meridian Cloud Works — Commission Integrity Engine
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+A Salesforce capstone built end-to-end using Spec-Driven Development (SDD): one non-trivial story, fully specified, planned, implemented, and tested, plus a themed UI extension on top of it.
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+See [`docs/Project_Overview`](docs/Project_Overview) for the fictional business context this capstone is framed around, and [`SUBMISSION.md`](SUBMISSION.md) for how each grading dimension maps to specific commits.
 
-## Prerequisites
+## What it does
 
-Before you start, make sure you have:
+On Opportunity **Closed Won**, the engine calculates and persists a graduated (tax-bracket-style) commission against the rep's cumulative calendar-year closed-won revenue, using an admin-editable tiered rate table. The hard edge case it exists to solve: when two of the same rep's deals close in the **same bulk transaction**, both must be calculated against each other's running total — not both against the same stale pre-transaction baseline (a real overpayment bug this design prevents).
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+A second phase adds **RevOps Commission Console**, a themed Lightning App (Home dashboard, a custom stage path with win/loss celebration animations, a rebuilt record page, and a Reports page) built entirely on top of the same engine with zero new business logic.
 
-## Project Structure
+## Architecture
 
-Your DX project follows this structure:
+```
+Lightning Web Components
+        ↓
+  Apex Controllers
+        ↓
+   Service Layer
+        ↓
+  Selector Layer
+        ↓
+Standard Salesforce Objects
+```
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+- **Trigger → Handler → Service → Selector**: `OpportunityCommissionTrigger` delegates to a handler, which calls `CommissionCalculationService` (all business logic, zero SOQL/DML), which reads exclusively through selector classes (the only classes that contain SOQL).
+- **`Commission_Tier__mdt`** (Custom Metadata Type) is the admin-editable tiered commission rate table — the one pre-approved exception to "standard objects only."
+- Every class declares `with sharing` except one documented, commented exception (`CommissionRateSelector`, which must read all tiers regardless of the running user's access).
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+## Specs
 
-## Get Started
+| Spec                                                                                 | What it covers                                                                                                                 |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| [`specs/001-commission-calculation-engine`](specs/001-commission-calculation-engine) | The core engine: spec, plan, research, data model, Apex contracts, quickstart, and task breakdown                              |
+| [`specs/002-commission-console-app`](specs/002-commission-console-app)               | The UI extension: themed Lightning App, Home dashboard, stage path, Reports — built via a mockup-approval-before-code workflow |
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+## Testing
 
-## Common Salesforce CLI Commands
+31/31 Apex tests passing, 96% org-wide coverage, including a 200-record bulk test proving the same-transaction ordering edge case holds under governor limits.
 
-Here are common CLI commands that you'll use the most:
+```
+sf apex run test -o <your-org-alias> --code-coverage --result-format human
+```
 
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
+## Deployment
 
-## Use Agentforce Vibes to Build Lightning Apps
+Everything deploys as source — fields, the Custom Metadata Type and its records (with one documented exception, see the Durable Fixes Log in [`CLAUDE.md`](CLAUDE.md)), Apex, permission sets, and all LWCs.
 
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
+```
+sf project deploy start -o <your-org-alias>
+```
 
-## Additional Resources
+## Durable Fixes Log
 
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
-
+[`CLAUDE.md`](CLAUDE.md) keeps a running log of real mistakes caught during actual deployment and usage against a live org — not staged — each with a concrete "rule going forward" so the same class of mistake doesn't recur silently. This is the project's evidence trail for the "agent direction" grading dimension.

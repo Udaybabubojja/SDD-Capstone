@@ -101,27 +101,32 @@ export default class StagePath extends LightningElement {
         }
       ];
     }
+    // Show EVERY open stage, not just up to current - a partial list makes
+    // early-pipeline deals render as one or two oversized segments
+    // splitting the whole width, unlike the standard Path's consistently
+    // sized segments (a real defect caught by actually using this against
+    // a real, many-stage picklist rather than a 3-4-stage mockup).
     const open = this.openStages;
-    const upToCurrent = open
-      .slice(0, this.currentOpenIndex + 1)
-      .map((v, index) => ({
-        key: v.value,
-        label: v.label,
-        cssClass:
-          index === this.currentOpenIndex
+    const allStages = open.map((v, index) => ({
+      key: v.value,
+      label: v.label,
+      cssClass:
+        index < this.currentOpenIndex
+          ? "rcc-chevron rcc-chevron-done"
+          : index === this.currentOpenIndex
             ? "rcc-chevron rcc-chevron-current"
-            : "rcc-chevron rcc-chevron-done",
-        showCheck: index < this.currentOpenIndex
-      }));
+            : "rcc-chevron rcc-chevron-upcoming",
+      showCheck: index < this.currentOpenIndex
+    }));
     // Trailing "Closed" chevron is a UI affordance, not a real stage -
     // it represents the close action, always shown last while open.
-    upToCurrent.push({
+    allStages.push({
       key: "close-action",
       label: "Closed",
       cssClass: "rcc-chevron rcc-chevron-upcoming",
       showCheck: false
     });
-    return upToCurrent;
+    return allStages;
   }
 
   get defaultOpenValue() {

@@ -7,7 +7,7 @@
     <template if:false={error}>
       <div class="rcc-path-track">
         <template for:each={chevrons} for:item="step">
-          <div key={step.key} class={step.cssClass}>
+          <div key={step.key} class={step.cssClass} title={step.label}>
             <template if:true={step.showCheck}>
               <lightning-icon
                 icon-name="utility:check"

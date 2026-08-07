@@ -29,21 +29,31 @@
 .rcc-chevron {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   height: 40px;
-  font-size: 12px;
+  padding: 0 14px 0 20px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--rcc-ink-mute);
   background: var(--rcc-surface);
-  margin-right: 6px;
-  clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%, 12% 50%);
+  margin-right: 4px;
+  clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%, 8% 50%);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.rcc-chevron span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .rcc-chevron:first-child {
-  clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%);
+  clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%);
+  padding-left: 12px;
 }
 
 .rcc-chevron:last-child {

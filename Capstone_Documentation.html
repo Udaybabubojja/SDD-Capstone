@@ -722,8 +722,94 @@
     border-bottom: none;
   }
 
+  .report-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .report-card {
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .report-card .card-head {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--navy-deep);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .report-card .card-body {
+    padding: 18px 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .donut-figure {
+    position: relative;
+    width: 118px;
+    height: 118px;
+  }
+  .donut-figure .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .donut-figure .donut-pct {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--navy-deep);
+  }
+  .donut-figure .donut-lbl {
+    font-size: 8.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-mute);
+  }
+  .mini-bars {
+    width: 100%;
+    padding: 4px 4px 0;
+  }
+  .mini-bar-row {
+    display: grid;
+    grid-template-columns: 30px 1fr 46px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+    font-size: 10.5px;
+  }
+  .mini-bar-track {
+    height: 12px;
+    background: var(--code-bg);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .mini-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #364278, #1f2a56);
+    border-radius: 4px 0 0 4px;
+  }
+  .mini-bar-v {
+    text-align: right;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
   @media (max-width: 880px) {
     .split-compare {
+      grid-template-columns: 1fr;
+    }
+    .report-grid {
       grid-template-columns: 1fr;
     }
     .layout {
@@ -1865,6 +1951,87 @@
           </div>
         </div>
       </div>
+
+      <h3>Reports page — win-rate donut and the vertical-centering fix</h3>
+      <p class="muted">
+        The Win Rate card sits next to the taller "Commission by Month" card in
+        the same grid row. Grid rows stretch every item to match the tallest
+        sibling by default, so the donut was rendering pinned to the
+        <em>top</em>
+        of a card that had grown taller than its own content — fixed by making
+        the card a flex column and centering the meter wrapper within the
+        leftover space, not by resizing the card itself.
+      </p>
+      <div class="report-grid">
+        <div class="report-card">
+          <div class="card-head">Win Rate</div>
+          <div class="card-body">
+            <div class="donut-figure">
+              <svg width="118" height="118" viewBox="0 0 118 118">
+                <circle
+                  cx="59"
+                  cy="59"
+                  r="48"
+                  fill="none"
+                  stroke="var(--border)"
+                  stroke-width="12"
+                />
+                <circle
+                  cx="59"
+                  cy="59"
+                  r="48"
+                  fill="none"
+                  stroke="var(--good)"
+                  stroke-width="12"
+                  stroke-linecap="round"
+                  stroke-dasharray="301.6"
+                  stroke-dashoffset="100.5"
+                  transform="rotate(-90 59 59)"
+                />
+              </svg>
+              <div class="donut-center">
+                <span class="donut-pct">67%</span>
+                <span class="donut-lbl">win rate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="report-card">
+          <div class="card-head">Commission by Month</div>
+          <div
+            class="card-body"
+            style="align-items: stretch; justify-content: flex-start"
+          >
+            <div class="mini-bars">
+              <div class="mini-bar-row">
+                <span>Jun</span>
+                <div class="mini-bar-track">
+                  <div class="mini-bar-fill" style="width: 62%"></div>
+                </div>
+                <span class="mini-bar-v">$2,100</span>
+              </div>
+              <div class="mini-bar-row">
+                <span>Jul</span>
+                <div class="mini-bar-track">
+                  <div class="mini-bar-fill" style="width: 100%"></div>
+                </div>
+                <span class="mini-bar-v">$2,570</span>
+              </div>
+              <div class="mini-bar-row">
+                <span>Aug</span>
+                <div class="mini-bar-track">
+                  <div class="mini-bar-fill" style="width: 35%"></div>
+                </div>
+                <span class="mini-bar-v">$1,825</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="muted">
+        Same background image and light-glass card treatment as Home — applied
+        here for visual consistency across every page of the app.
+      </p>
     </section>
 
     <section id="fixes-log">

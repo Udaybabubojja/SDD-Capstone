@@ -8,7 +8,13 @@
 ## Deploy
 
 ```bash
-sf project deploy start -o CapstoneProject
+sf project deploy start -o CapstoneProject --source-dir force-app/main/default/classes,force-app/main/default/triggers,force-app/main/default/objects,force-app/main/default/lwc
+```
+
+**Known org-level exception**: deploying `force-app/main/default/customMetadata` (the three seed `Commission_Tier__mdt` records) fails with an org-side `UNKNOWN_EXCEPTION` in this trial org, confirmed across source deploy, MDAPI deploy, and a Tooling API direct insert — see CLAUDE.md's Durable Fixes Log. The seed records must be created manually: Setup → Custom Metadata Types → Commission Tier → Manage Records → New, using the values in `data-model.md`'s seed table. This has already been done in `CapstoneProject` and verified via:
+
+```bash
+sf data query -q "SELECT DeveloperName, Ceiling__c, Rate__c FROM Commission_Tier__mdt" -o CapstoneProject
 ```
 
 ## Run the automated tests

@@ -64,8 +64,8 @@
 
 - [ ] T021 [P] Create `CommissionBreakdownController.cls` (`with sharing`) in `force-app/main/default/classes/` implementing the `getCommissionBreakdown(Id opportunityId)` contract in `contracts/apex-controller-contract.md`
 - [ ] T022 [P] Create `CommissionBreakdownControllerTest.cls` in `force-app/main/default/classes/` — covers a Closed Won Opportunity with a breakdown, a never-closed Opportunity (empty list), and an inaccessible Id (AuraHandledException)
-- [ ] T023 Create the `commissionBreakdown` LWC (`commissionBreakdown.js`, `.html`, `.js-meta.xml`) in `force-app/main/default/lwc/commissionBreakdown/`, calling the controller and rendering the tier slices per quickstart.md's manual validation steps
-- [ ] T024 Add a `FlexiPage` placing `commissionBreakdown` on the Opportunity record page in `force-app/main/default/flexipages/`
+- [x] T023 Create the `commissionBreakdown` LWC (`commissionBreakdown.js`, `.html`, `.js-meta.xml`) in `force-app/main/default/lwc/commissionBreakdown/`, calling the controller and rendering the tier slices per quickstart.md's manual validation steps
+- [x] T024 ~~Add a `FlexiPage` placing `commissionBreakdown` on the Opportunity record page~~ — dropped: a hand-authored `FlexiPage` referencing `flexipage:defaultRecordHomeTemplateDesktop` failed to deploy (template doesn't exist, and no existing Opportunity record page exists in this org to copy a valid template reference from). The LWC is deployed with `isExposed=true` / `lightning__RecordPage` targeting `Opportunity`, so it's placeable via Lightning App Builder — this is now this feature's one manual step, documented rather than silently dropped. See CLAUDE.md Durable Fixes Log.
 
 ## Phase 7: Polish & Deployment Validation
 

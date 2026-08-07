@@ -14,8 +14,14 @@ public with sharing class CommissionCalculationService {
 
   @TestVisible
   private class CalculationResult {
+    // @TestVisible on the class does not cascade to its fields - each one
+    // needs its own annotation, or a test class fails to deploy with
+    // "Variable is not visible" on every field access.
+    @TestVisible
     Decimal commissionTotal;
+    @TestVisible
     List<TierSlice> slices;
+    @TestVisible
     String breakdownJson;
   }
 

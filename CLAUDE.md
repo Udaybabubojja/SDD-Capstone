@@ -213,4 +213,28 @@ Always preserve consistency with previous architectural decisions.
 
 When an AI-generated artifact (spec, plan, or code) contains a mistake that isn't a one-off typo but reflects a gap in how this project's rules were stated, the fix is recorded here so the same mistake doesn't recur silently in a later session.
 
-_No entries yet — this section is populated the first time such a fix happens on this project._
+### `@TestVisible` on a class does not cascade to its fields
+
+`CommissionCalculationService.CalculationResult` was declared `@TestVisible private class` with plain private fields inside it. Deploy failed with "Variable is not visible" on every field access from the test class. `@TestVisible` must be applied to each field individually, not assumed to cascade from the containing class's annotation.
+
+**Rule going forward**: when a private inner class is exposed to tests via `@TestVisible`, annotate every field that a test needs to read/write with its own `@TestVisible`, not just the class declaration.
+
+### Custom Metadata record XML requires an explicit `xsi` namespace declaration
+
+The first draft of `Commission_Tier.Tier_1/2/3.md-meta.xml` used `<value xsi:type="xsd:double">` without declaring `xmlns:xsi` on the root `<CustomMetadata>` element. Deploy failed with "The prefix 'xsi' for attribute 'xsi:type' ... is not bound."
+
+**Rule going forward**: any Custom Metadata record file using a typed `<value xsi:type="...">` must declare `xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"` on the root element alongside the standard `xmlns="http://soap.sforce.com/2006/04/metadata"`.
+
+### Do not hand-author a FlexiPage's `<template>` reference from memory
+
+A hand-written `FlexiPage` referencing `flexipage:defaultRecordHomeTemplateDesktop` failed to deploy ("Template ... doesn't exist"). No existing Opportunity record page existed in this org to copy a verified template reference from, and guessing a second name risked the same failure for a low-value cosmetic piece.
+
+**Rule going forward**: never hand-author a `FlexiPage`'s `template` reference from memory. Either retrieve a real, already-deployed page's template name from the target org first, or skip the custom FlexiPage and rely on a component's `isExposed`/`lightning__RecordPage` targeting, placed via Lightning App Builder as an explicit, documented manual step.
+
+### Custom Metadata Type record creation was blocked at the platform/org level in this trial org
+
+Deploying the three `Commission_Tier__mdt` seed records failed with a generic `UNKNOWN_EXCEPTION` (no component-level error) across five independent attempts: source-format deploy, MDAPI-format deploy, and a Tooling API direct record insert — while the `Commission_Tier__mdt` object/fields, all Apex classes, the trigger, and the LWC all deployed successfully in isolation. This is a genuine org-side limitation, not a defect in the files.
+
+**Resolution**: the three tier records were created manually via Setup → Custom Metadata Types → Commission Tier → Manage Records, and verified via `sf data query` to match the seed values in `data-model.md`. This is this feature's one accepted manual step (alongside the FlexiPage placement above), diagnosed and documented rather than silently worked around.
+
+**Rule going forward**: if a Custom Metadata Type record deploy ever fails with an `UNKNOWN_EXCEPTION` giving zero component-level detail, don't keep re-attempting the same deploy path — isolate by deploying the object/fields alone first (confirms the type itself is fine), then try both source and MDAPI formats and a Tooling API insert before concluding it's an org-level issue requiring manual creation.

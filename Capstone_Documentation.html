@@ -1,0 +1,1882 @@
+<title>Commission Integrity Engine — Capstone Documentation</title>
+<meta
+  name="description"
+  content="SDD capstone documentation: spec, plan, architecture, durable fixes, and test evidence for Meridian Cloud Works' Commission Integrity Engine."
+/>
+<style>
+  :root {
+    --paper: #faf8f4;
+    --paper-raised: #ffffff;
+    --ink: #241f3a;
+    --ink-soft: #5a5470;
+    --ink-mute: #8b86a0;
+    --border: #e5e0d5;
+    --navy: #1f2a56;
+    --navy-deep: #141b3d;
+    --gold: #a9812e;
+    --gold-bg: #f5eedc;
+    --good: #2f7d4f;
+    --good-bg: #e7f2eb;
+    --critical: #b3453e;
+    --critical-bg: #f7e9e8;
+    --code-bg: #f1ede4;
+    --shadow:
+      0 1px 2px rgba(36, 31, 58, 0.06), 0 8px 24px rgba(36, 31, 58, 0.05);
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #16131f;
+    --paper-raised: #201c30;
+    --ink: #ece9f5;
+    --ink-soft: #b3aec8;
+    --ink-mute: #837e9c;
+    --border: #322c47;
+    --navy: #8fa3e8;
+    --navy-deep: #b9c6f2;
+    --gold: #dcb35f;
+    --gold-bg: #2e2717;
+    --good: #6fce97;
+    --good-bg: #1c3226;
+    --critical: #e59a95;
+    --critical-bg: #3a2321;
+    --code-bg: #241f36;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #16131f;
+      --paper-raised: #201c30;
+      --ink: #ece9f5;
+      --ink-soft: #b3aec8;
+      --ink-mute: #837e9c;
+      --border: #322c47;
+      --navy: #8fa3e8;
+      --navy-deep: #b9c6f2;
+      --gold: #dcb35f;
+      --gold-bg: #2e2717;
+      --good: #6fce97;
+      --good-bg: #1c3226;
+      --critical: #e59a95;
+      --critical-bg: #3a2321;
+      --code-bg: #241f36;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family:
+      -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15.5px;
+    line-height: 1.65;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family:
+      "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    color: var(--navy-deep);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  :root[data-theme="dark"] h1,
+  :root[data-theme="dark"] h2,
+  :root[data-theme="dark"] h3 {
+    color: var(--navy);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) h1,
+    :root:not([data-theme="light"]) h2,
+    :root:not([data-theme="light"]) h3 {
+      color: var(--navy);
+    }
+  }
+
+  a {
+    color: var(--navy);
+  }
+  :root[data-theme="dark"] a {
+    color: var(--navy);
+  }
+
+  code,
+  pre,
+  .mono {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+
+  code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    max-width: 1180px;
+    margin: 0 auto;
+    gap: 48px;
+  }
+
+  nav.toc {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    padding: 40px 0 40px 32px;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  nav.toc .brand {
+    font-family:
+      "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy-deep);
+    margin-bottom: 4px;
+  }
+
+  nav.toc .brand-sub {
+    font-size: 11px;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 24px;
+  }
+
+  nav.toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav.toc li a {
+    display: block;
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    padding-left: 12px;
+    margin-left: -14px;
+  }
+
+  nav.toc li a:hover {
+    color: var(--navy-deep);
+    border-left-color: var(--gold);
+  }
+
+  nav.toc .section-gap {
+    margin-top: 16px;
+  }
+
+  main {
+    padding: 56px 40px 100px 0;
+    max-width: 760px;
+  }
+
+  header.hero {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 10px;
+  }
+
+  header.hero h1 {
+    font-size: 34px;
+    margin: 0 0 12px;
+    letter-spacing: -0.01em;
+  }
+
+  header.hero p.lede {
+    font-size: 16px;
+    color: var(--ink-soft);
+    max-width: 620px;
+    margin: 0 0 20px;
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 100px;
+    background: var(--good-bg);
+    color: var(--good);
+  }
+
+  .badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  section {
+    margin-bottom: 56px;
+    scroll-margin-top: 24px;
+  }
+
+  section > .section-eyebrow {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin: 0 0 6px;
+  }
+
+  section > h2 {
+    font-size: 25px;
+    margin: 0 0 18px;
+  }
+
+  section > h3 {
+    font-size: 18px;
+    margin: 28px 0 10px;
+  }
+
+  p {
+    color: var(--ink);
+    max-width: 68ch;
+  }
+  p.muted {
+    color: var(--ink-soft);
+  }
+
+  .card {
+    background: var(--paper-raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 20px 24px;
+    margin: 18px 0;
+  }
+
+  .card-flush {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .scroll-x {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13.5px;
+    min-width: 480px;
+  }
+
+  th {
+    text-align: left;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-mute);
+    font-weight: 700;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--code-bg);
+  }
+
+  td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+  td.num,
+  th.num {
+    text-align: right;
+  }
+
+  figure {
+    margin: 22px 0;
+    padding: 20px;
+    background: var(--paper-raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  figure svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    color: var(--ink-soft);
+  }
+
+  figure .accent {
+    color: var(--gold);
+  }
+  figure .accent-navy {
+    color: var(--navy);
+  }
+  figure .accent-good {
+    color: var(--good);
+  }
+  figure .accent-critical {
+    color: var(--critical);
+  }
+
+  figcaption {
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--ink-mute);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  details.fix {
+    background: var(--paper-raised);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  details.fix summary {
+    padding: 14px 18px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--navy-deep);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  details.fix summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.fix summary::before {
+    content: "+";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: var(--gold-bg);
+    color: var(--gold);
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  details.fix[open] summary::before {
+    content: "\2212";
+  }
+
+  details.fix .fix-body {
+    padding: 0 18px 18px 48px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+
+  details.fix .fix-body .rule {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--gold-bg);
+    border-radius: 6px;
+    color: var(--ink);
+    font-size: 13px;
+  }
+
+  details.fix .fix-body .rule b {
+    color: var(--navy-deep);
+  }
+
+  .worked-example {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 6px 16px;
+    font-size: 13.5px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 18px 0;
+  }
+
+  .stat {
+    background: var(--paper-raised);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .stat .num {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--navy-deep);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .label {
+    font-size: 11.5px;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 2px;
+  }
+
+  .repo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 20px;
+    background: var(--navy-deep);
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    transition: transform 0.12s ease;
+  }
+
+  .repo-link:hover {
+    transform: translateY(-1px);
+  }
+  .repo-link svg {
+    flex-shrink: 0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .repo-link {
+      background: var(--gold);
+      color: #1a1408;
+    }
+  }
+  :root[data-theme="dark"] .repo-link {
+    background: var(--gold);
+    color: #1a1408;
+  }
+  :root[data-theme="light"] .repo-link {
+    background: var(--navy-deep);
+    color: #fff;
+  }
+
+  table.rubric td:first-child {
+    font-weight: 700;
+    color: var(--navy-deep);
+    white-space: nowrap;
+  }
+  table.rubric td:last-child {
+    color: var(--ink-soft);
+  }
+
+  .meets {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 100px;
+    background: var(--good-bg);
+    color: var(--good);
+    white-space: nowrap;
+  }
+
+  .meets::before {
+    content: "\2713";
+  }
+
+  .diff {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    background: var(--navy-deep);
+    color: #dfe4f5;
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .diff .rm {
+    color: #f0a6a0;
+    display: block;
+  }
+  .diff .ad {
+    color: #9fe0b8;
+    display: block;
+  }
+  .diff .ctx {
+    color: #8b93b8;
+    display: block;
+  }
+
+  .commit-hash {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 12px;
+    background: var(--code-bg);
+    padding: 2px 7px;
+    border-radius: 4px;
+    color: var(--navy-deep);
+    text-decoration: none;
+  }
+
+  .branch-pill {
+    display: inline-block;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 12px;
+    background: var(--code-bg);
+    padding: 3px 8px;
+    border-radius: 5px;
+    color: var(--navy-deep);
+  }
+
+  @media (max-width: 880px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    nav.toc {
+      position: static;
+      height: auto;
+      padding: 24px 24px 0;
+    }
+    main {
+      padding: 24px 24px 80px;
+      max-width: 100%;
+    }
+    .stat-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="layout">
+  <nav class="toc">
+    <div class="brand">Meridian Cloud Works</div>
+    <div class="brand-sub">Commission Integrity Engine</div>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#rubric">Rubric mapping</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#edge-case">The hard edge case</a></li>
+      <li class="section-gap"><a href="#spec-001">Spec 001 — Engine</a></li>
+      <li><a href="#spec-002">Spec 002 — Console app</a></li>
+      <li class="section-gap"><a href="#fixes-log">Durable fixes log</a></li>
+      <li><a href="#testing">Testing evidence</a></li>
+      <li><a href="#live-data">Live data validation</a></li>
+      <li class="section-gap"><a href="#repo">Repository</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <header class="hero" id="overview">
+      <p class="eyebrow">SDD Capstone &middot; Documentation</p>
+      <h1>Commission Integrity Engine</h1>
+      <p class="lede">
+        A Salesforce capstone built end-to-end with Spec-Driven Development for
+        <strong>Meridian Cloud Works</strong>, a fictional B2B SaaS company: one
+        non-trivial story — tiered sales commission calculation — fully
+        specified, planned, implemented, tested, and extended with a themed UI,
+        all deployable from source.
+      </p>
+      <div class="badge-row">
+        <span class="badge">31 / 31 Apex tests passing</span>
+        <span class="badge">96% org-wide coverage</span>
+        <span class="badge">7 durable fixes logged</span>
+      </div>
+    </header>
+
+    <section id="rubric">
+      <p class="section-eyebrow">Assignment Rubric</p>
+      <h2>Where each of the five graded items lives</h2>
+      <p>
+        The assignment brief asks for a spec, a plan, evidence of gate
+        discipline, working implementation with tests, and evidence of agent
+        direction — each rated Meets / Does Not Meet independently. This table
+        is the map from rubric line to the exact file, commit, or diff that
+        satisfies it.
+      </p>
+
+      <div class="card card-flush scroll-x">
+        <table class="rubric">
+          <tr>
+            <th>Criterion</th>
+            <th>Status</th>
+            <th>Evidence</th>
+          </tr>
+          <tr>
+            <td>Spec Quality</td>
+            <td><span class="meets">Meets</span></td>
+            <td>
+              <a
+                href="https://github.com/Udaybabubojja/SDD-Capstone/blob/master/specs/001-commission-calculation-engine/spec.md"
+                target="_blank"
+                rel="noopener"
+                >specs/001&hairsp;.../spec.md</a
+              >
+              — objective, 4 prioritized user stories with Given/When/Then
+              acceptance criteria, an explicit Edge Cases section, a dedicated
+              Out of Scope section, and Assumptions.
+            </td>
+          </tr>
+          <tr>
+            <td>Plan Soundness</td>
+            <td><span class="meets">Meets</span></td>
+            <td>
+              <a
+                href="https://github.com/Udaybabubojja/SDD-Capstone/blob/master/specs/001-commission-calculation-engine/plan.md"
+                target="_blank"
+                rel="noopener"
+                >specs/001&hairsp;.../plan.md</a
+              >
+              — Apex-over-Flow justified specifically against the cross-record,
+              same-transaction ordering requirement (not a generic preference),
+              a Constitution Check against CLAUDE.md, and a test approach
+              enumerating every acceptance scenario as a required test.
+            </td>
+          </tr>
+          <tr>
+            <td>Gate Discipline</td>
+            <td><span class="meets">Meets</span></td>
+            <td>
+              Commit
+              <a
+                class="commit-hash"
+                href="https://github.com/Udaybabubojja/SDD-Capstone/commit/89e5682"
+                target="_blank"
+                rel="noopener"
+                >89e5682</a
+              >
+              corrected the spec before planning began — see the diff below, not
+              a re-run.
+            </td>
+          </tr>
+          <tr>
+            <td>Implementation Correctness</td>
+            <td><span class="meets">Meets</span></td>
+            <td>
+              <a
+                href="https://github.com/Udaybabubojja/SDD-Capstone/tree/master/force-app/main/default"
+                target="_blank"
+                rel="noopener"
+                >force-app/main/default/</a
+              >
+              — with sharing by default (one documented exception),
+              trigger&rarr;handler&rarr;service&rarr;selector chain, zero
+              SOQL/DML in loops, NavigationMixin for LWC navigation. 31/31 tests
+              passing, 96% coverage.
+            </td>
+          </tr>
+          <tr>
+            <td>Agent Direction</td>
+            <td><span class="meets">Meets</span></td>
+            <td>
+              <a
+                href="https://github.com/Udaybabubojja/SDD-Capstone/blob/master/CLAUDE.md"
+                target="_blank"
+                rel="noopener"
+                >CLAUDE.md</a
+              >'s Durable Fixes Log — 7 entries, each a diagnosed root cause
+              with a rule going forward, not a one-off patch. See
+              <a href="#fixes-log">below</a>.
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <h3>The gate-discipline correction, in full</h3>
+      <p>
+        The first drafted <code>spec.md</code> (commit
+        <a
+          class="commit-hash"
+          href="https://github.com/Udaybabubojja/SDD-Capstone/commit/16bd89c"
+          target="_blank"
+          rel="noopener"
+          >16bd89c</a
+        >) had two real defects caught on review before planning was allowed to
+        start: a garbled leftover fragment from drafting against a different
+        template's example, and a genuine scope gap — FR-006's same-rep
+        bulk-close ordering rule said nothing about an Opportunity
+        <em>inserted</em> directly as Closed Won (a data migration, say), where
+        no <code>Id</code>
+        exists yet at the point ordering must be decided. The fix wasn't a
+        re-run; it's a rewritten requirement plus a new one:
+      </p>
+      <div class="diff">
+        <span class="rm"
+          >- 2. **Given** the tier configuration has gaps..., **Then** Case
+          creation... (N/A — no Case in this feature) the save is
+          blocked...</span
+        >
+        <span class="ad"
+          >+ 2. **Given** the tier configuration has gaps..., **Then** the save
+          is blocked with a clear error identifying the
+          misconfiguration...</span
+        >
+        <span class="ctx"> ...</span>
+        <span class="rm"
+          >- **FR-006**: ...System MUST process them in a deterministic order
+          (ascending Opportunity Id) and MUST calculate...</span
+        >
+        <span class="ad"
+          >+ **FR-006**: ...System MUST process them in a deterministic order —
+          ascending Opportunity Id when updating existing records, or the order
+          they appear in the triggering operation's record list when
+          Opportunities are being inserted directly as Closed Won (FR-006a) —
+          and MUST calculate...</span
+        >
+        <span class="ad"
+          >+ **FR-006a**: This feature's guard and calculation logic MUST apply
+          equally whether an Opportunity reaches Closed Won via update or via
+          direct insert...</span
+        >
+      </div>
+      <p class="muted">
+        Full diff:
+        <a
+          class="commit-hash"
+          href="https://github.com/Udaybabubojja/SDD-Capstone/commit/89e5682"
+          target="_blank"
+          rel="noopener"
+          >github.com/&hellip;/commit/89e5682</a
+        >
+      </p>
+    </section>
+
+    <section id="overview-body">
+      <p>
+        Sales reps at Meridian Cloud Works earn commission on a graduated scale
+        — like a tax bracket — based on their
+        <strong>cumulative calendar-year closed-won revenue</strong>, not on
+        each deal in isolation. The rate an opportunity earns depends on where
+        it lands in the rep's running total for the year, and that rate table is
+        admin-editable without a deploy.
+      </p>
+      <p>
+        The story exists because of one specific, real failure mode: when a rep
+        closes two deals in the same bulk operation — a mass "Close Won" update,
+        a data import, an automated batch — both records must account for each
+        other's revenue within that single transaction. Calculating both against
+        the same stale, pre-transaction baseline silently overpays the rep. That
+        edge case, not the happy path, is what shaped every layer of this
+        design.
+      </p>
+    </section>
+
+    <section id="architecture">
+      <p class="section-eyebrow">System Design</p>
+      <h2>Layered architecture</h2>
+      <p>
+        Business logic lives in Apex, strictly layered, independent of whichever
+        surface triggers it. Two entry points — a Lightning Web Component
+        through a Controller, and a Trigger through a Handler — both converge on
+        the same Service layer, so there is exactly one place the
+        tiered-commission math is implemented.
+      </p>
+
+      <figure>
+        <svg
+          viewBox="0 0 660 340"
+          role="img"
+          aria-label="Two entry points, the trigger path and the LWC path, both converge on a single Service layer, which reads exclusively through Selectors down to standard Salesforce objects."
+        >
+          <defs>
+            <marker
+              id="arrow"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+          </defs>
+
+          <!-- column labels -->
+          <text
+            x="105"
+            y="18"
+            text-anchor="middle"
+            font-size="10.5"
+            font-weight="700"
+            letter-spacing="0.06em"
+            fill="currentColor"
+            opacity="0.55"
+          >
+            UI-DRIVEN
+          </text>
+          <text
+            x="555"
+            y="18"
+            text-anchor="middle"
+            font-size="10.5"
+            font-weight="700"
+            letter-spacing="0.06em"
+            fill="currentColor"
+            opacity="0.55"
+          >
+            AUTOMATION-DRIVEN
+          </text>
+
+          <!-- LWC path -->
+          <rect
+            x="20"
+            y="30"
+            width="170"
+            height="46"
+            rx="7"
+            fill="var(--code-bg)"
+            stroke="currentColor"
+            opacity="0.9"
+          />
+          <text
+            x="105"
+            y="58"
+            text-anchor="middle"
+            font-size="13"
+            fill="currentColor"
+          >
+            Lightning Web Component
+          </text>
+
+          <rect
+            x="20"
+            y="108"
+            width="170"
+            height="46"
+            rx="7"
+            fill="var(--code-bg)"
+            stroke="currentColor"
+            opacity="0.9"
+          />
+          <text
+            x="105"
+            y="136"
+            text-anchor="middle"
+            font-size="13"
+            fill="currentColor"
+          >
+            Apex Controller
+          </text>
+
+          <line
+            x1="105"
+            y1="76"
+            x2="105"
+            y2="106"
+            stroke="currentColor"
+            marker-end="url(#arrow)"
+          />
+          <text
+            x="115"
+            y="95"
+            font-size="10.5"
+            fill="currentColor"
+            opacity="0.75"
+          >
+            @AuraEnabled call
+          </text>
+
+          <!-- Trigger path -->
+          <rect
+            x="470"
+            y="30"
+            width="170"
+            height="46"
+            rx="7"
+            fill="var(--code-bg)"
+            stroke="currentColor"
+            opacity="0.9"
+          />
+          <text
+            x="555"
+            y="58"
+            text-anchor="middle"
+            font-size="13"
+            fill="currentColor"
+          >
+            Opportunity Trigger
+          </text>
+
+          <rect
+            x="470"
+            y="108"
+            width="170"
+            height="46"
+            rx="7"
+            fill="var(--code-bg)"
+            stroke="currentColor"
+            opacity="0.9"
+          />
+          <text
+            x="555"
+            y="136"
+            text-anchor="middle"
+            font-size="13"
+            fill="currentColor"
+          >
+            Trigger Handler
+          </text>
+
+          <line
+            x1="555"
+            y1="76"
+            x2="555"
+            y2="106"
+            stroke="currentColor"
+            marker-end="url(#arrow)"
+          />
+          <text
+            x="497"
+            y="95"
+            font-size="10.5"
+            fill="currentColor"
+            opacity="0.75"
+          >
+            delegates only
+          </text>
+
+          <!-- Converge on Service -->
+          <line
+            x1="130"
+            y1="154"
+            x2="278"
+            y2="206"
+            stroke="currentColor"
+            marker-end="url(#arrow)"
+          />
+          <line
+            x1="530"
+            y1="154"
+            x2="382"
+            y2="206"
+            stroke="currentColor"
+            marker-end="url(#arrow)"
+          />
+
+          <rect
+            x="205"
+            y="208"
+            width="250"
+            height="52"
+            rx="8"
+            fill="var(--gold-bg)"
+            stroke="currentColor"
+            class="accent"
+            stroke-width="2"
+          />
+          <text
+            x="330"
+            y="230"
+            text-anchor="middle"
+            font-size="13.5"
+            font-weight="700"
+            fill="currentColor"
+            class="accent"
+          >
+            Commission Calculation
+          </text>
+          <text
+            x="330"
+            y="248"
+            text-anchor="middle"
+            font-size="13.5"
+            font-weight="700"
+            fill="currentColor"
+            class="accent"
+          >
+            Service
+          </text>
+
+          <line
+            x1="330"
+            y1="260"
+            x2="330"
+            y2="290"
+            stroke="currentColor"
+            marker-end="url(#arrow)"
+          />
+          <text
+            x="342"
+            y="279"
+            font-size="10.5"
+            fill="currentColor"
+            opacity="0.75"
+          >
+            SOQL lives only here &darr;
+          </text>
+
+          <rect
+            x="180"
+            y="292"
+            width="300"
+            height="46"
+            rx="7"
+            fill="var(--code-bg)"
+            stroke="currentColor"
+            opacity="0.9"
+          />
+          <text
+            x="330"
+            y="320"
+            text-anchor="middle"
+            font-size="13"
+            fill="currentColor"
+          >
+            Selectors — Rate &amp; Revenue
+          </text>
+        </svg>
+        <figcaption>
+          Both entry points delegate immediately — the Controller and the
+          Handler contain no business logic of their own.
+          <span class="accent" style="font-weight: 700"
+            >Commission Calculation Service</span
+          >
+          holds 100% of the tiered-bracket math and contains zero SOQL/DML; only
+          the Selector layer below it queries the database.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="edge-case">
+      <p class="section-eyebrow">The core mechanism</p>
+      <h2>Same-transaction bulk ordering</h2>
+      <p>
+        This is the one piece of logic the entire feature exists to get right.
+        Two Opportunities owned by the same rep, closing in the
+        <em>same</em> bulk DML operation, must not both calculate their
+        commission against the same pre-transaction revenue figure.
+      </p>
+
+      <figure>
+        <svg
+          viewBox="0 0 680 380"
+          role="img"
+          aria-label="Comparison: the naive approach queries cumulative revenue independently for each opportunity and both read the same stale baseline, overpaying the rep. The actual implementation queries once, then updates an in-memory running total between records in the same loop."
+        >
+          <defs>
+            <marker
+              id="arrow2"
+              viewBox="0 0 10 10"
+              refX="9"
+              refY="5"
+              markerWidth="6.5"
+              markerHeight="6.5"
+              orient="auto-start-reverse"
+            >
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" />
+            </marker>
+          </defs>
+
+          <!-- NAIVE half -->
+          <rect
+            x="0"
+            y="0"
+            width="680"
+            height="168"
+            rx="8"
+            fill="var(--critical-bg)"
+            opacity="0.5"
+          />
+          <text
+            x="18"
+            y="26"
+            font-size="12"
+            font-weight="700"
+            letter-spacing="0.03em"
+            fill="currentColor"
+            class="accent-critical"
+          >
+            NAIVE — THE BUG THIS PREVENTS
+          </text>
+
+          <rect
+            x="18"
+            y="42"
+            width="120"
+            height="42"
+            rx="6"
+            fill="var(--paper-raised)"
+            stroke="currentColor"
+          />
+          <text
+            x="78"
+            y="67"
+            text-anchor="middle"
+            font-size="11.5"
+            fill="currentColor"
+          >
+            Revenue DB
+          </text>
+          <text
+            x="78"
+            y="80"
+            text-anchor="middle"
+            font-size="10.5"
+            fill="currentColor"
+            opacity="0.75"
+          >
+            $80k on file
+          </text>
+
+          <rect
+            x="230"
+            y="30"
+            width="160"
+            height="46"
+            rx="6"
+            fill="var(--paper-raised)"
+            stroke="currentColor"
+          />
+          <text
+            x="310"
+            y="50"
+            text-anchor="middle"
+            font-size="11.5"
+            fill="currentColor"
+          >
+            Opp A closes — $30k
+          </text>
+          <text
+            x="310"
+            y="65"
+            text-anchor="middle"
+            font-size="10.5"
+            class="accent-critical"
+            fill="currentColor"
+          >
+            bracket starts at $80k
+          </text>
+
+          <rect
+            x="230"
+            y="94"
+            width="160"
+            height="46"
+            rx="6"
+            fill="var(--paper-raised)"
+            stroke="currentColor"
+          />
+          <text
+            x="310"
+            y="114"
+            text-anchor="middle"
+            font-size="11.5"
+            fill="currentColor"
+          >
+            Opp B closes — $25k
+          </text>
+          <text
+            x="310"
+            y="129"
+            text-anchor="middle"
+            font-size="10.5"
+            class="accent-critical"
+            fill="currentColor"
+          >
+            bracket starts at $80k (wrong)
+          </text>
+
+          <line
+            x1="138"
+            y1="58"
+            x2="228"
+            y2="52"
+            stroke="currentColor"
+            class="accent-critical"
+            marker-end="url(#arrow2)"
+          />
+          <line
+            x1="138"
+            y1="70"
+            x2="228"
+            y2="116"
+            stroke="currentColor"
+            class="accent-critical"
+            marker-end="url(#arrow2)"
+          />
+          <text
+            x="146"
+            y="94"
+            font-size="10.5"
+            fill="currentColor"
+            class="accent-critical"
+          >
+            both query independently, both read $80k
+          </text>
+
+          <rect
+            x="430"
+            y="60"
+            width="220"
+            height="46"
+            rx="6"
+            fill="none"
+            stroke="currentColor"
+            class="accent-critical"
+            stroke-width="1.5"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="540"
+            y="80"
+            text-anchor="middle"
+            font-size="11.5"
+            font-weight="700"
+            fill="currentColor"
+            class="accent-critical"
+          >
+            Result: $25k of Opp B's
+          </text>
+          <text
+            x="540"
+            y="95"
+            text-anchor="middle"
+            font-size="11.5"
+            font-weight="700"
+            fill="currentColor"
+            class="accent-critical"
+          >
+            revenue never entered a bracket
+          </text>
+
+          <!-- ACTUAL half -->
+          <rect
+            x="0"
+            y="188"
+            width="680"
+            height="192"
+            rx="8"
+            fill="var(--good-bg)"
+            opacity="0.5"
+          />
+          <text
+            x="18"
+            y="214"
+            font-size="12"
+            font-weight="700"
+            letter-spacing="0.03em"
+            fill="currentColor"
+            class="accent-good"
+          >
+            ACTUAL IMPLEMENTATION
+          </text>
+
+          <rect
+            x="18"
+            y="230"
+            width="120"
+            height="42"
+            rx="6"
+            fill="var(--paper-raised)"
+            stroke="currentColor"
+          />
+          <text
+            x="78"
+            y="255"
+            text-anchor="middle"
+            font-size="11.5"
+            fill="currentColor"
+          >
+            Revenue DB
+          </text>
+          <text
+            x="78"
+            y="268"
+            text-anchor="middle"
+            font-size="10.5"
+            fill="currentColor"
+            opacity="0.75"
+          >
+            $80k on file
+          </text>
+
+          <line
+            x1="138"
+            y1="251"
+            x2="196"
+            y2="251"
+            stroke="currentColor"
+            class="accent-good"
+            marker-end="url(#arrow2)"
+          />
+          <text
+            x="140"
+            y="243"
+            font-size="10"
+            fill="currentColor"
+            class="accent-good"
+          >
+            reads once
+          </text>
+
+          <rect
+            x="200"
+            y="230"
+            width="160"
+            height="42"
+            rx="6"
+            fill="var(--paper-raised)"
+            stroke="currentColor"
+            class="accent-good"
+            stroke-width="2"
+          />
+          <text
+            x="280"
+            y="255"
+            text-anchor="middle"
+            font-size="11.5"
+            font-weight="700"
+            fill="currentColor"
+            class="accent-good"
+          >
+            running total: $80k
+          </text>
+
+          <rect
+            x="440"
+            y="204"
+            width="200"
+            height="44"
+            rx="6"
+            fill="var(--paper-raised)"
+            stroke="currentColor"
+          />
+          <text
+            x="540"
+            y="224"
+            text-anchor="middle"
+            font-size="11.5"
+            fill="currentColor"
+          >
+            Opp A closes — $30k
+          </text>
+          <text
+            x="540"
+            y="238"
+            text-anchor="middle"
+            font-size="10.5"
+            class="accent-good"
+            fill="currentColor"
+          >
+            bracket starts at $80k
+          </text>
+
+          <line
+            x1="360"
+            y1="251"
+            x2="438"
+            y2="226"
+            stroke="currentColor"
+            class="accent-good"
+            marker-end="url(#arrow2)"
+          />
+
+          <rect
+            x="440"
+            y="264"
+            width="200"
+            height="44"
+            rx="6"
+            fill="var(--paper-raised)"
+            stroke="currentColor"
+          />
+          <text
+            x="540"
+            y="284"
+            text-anchor="middle"
+            font-size="11.5"
+            fill="currentColor"
+          >
+            Opp B closes — $25k
+          </text>
+          <text
+            x="540"
+            y="298"
+            text-anchor="middle"
+            font-size="10.5"
+            class="accent-good"
+            fill="currentColor"
+          >
+            bracket starts at $110k
+          </text>
+
+          <path
+            d="M 540 248 L 540 264"
+            stroke="currentColor"
+            class="accent-good"
+            marker-end="url(#arrow2)"
+            fill="none"
+          />
+          <text
+            x="548"
+            y="260"
+            font-size="10"
+            fill="currentColor"
+            class="accent-good"
+          >
+            in-memory update
+          </text>
+          <text
+            x="548"
+            y="272"
+            font-size="10"
+            fill="currentColor"
+            class="accent-good"
+          >
+            — no re-query
+          </text>
+
+          <rect
+            x="200"
+            y="322"
+            width="240"
+            height="42"
+            rx="6"
+            fill="none"
+            stroke="currentColor"
+            class="accent-good"
+            stroke-width="1.5"
+            stroke-dasharray="4,3"
+          />
+          <text
+            x="320"
+            y="342"
+            text-anchor="middle"
+            font-size="11.5"
+            font-weight="700"
+            fill="currentColor"
+            class="accent-good"
+          >
+            Result: every dollar lands
+          </text>
+          <text
+            x="320"
+            y="357"
+            text-anchor="middle"
+            font-size="11.5"
+            font-weight="700"
+            fill="currentColor"
+            class="accent-good"
+          >
+            in the correct bracket
+          </text>
+        </svg>
+        <figcaption>
+          The naive path (top) queries cumulative revenue independently for each
+          record — inside the same transaction, both reads return the same
+          pre-transaction figure. The real implementation (bottom) queries the
+          rep's starting revenue <strong>once per transaction</strong>, then
+          advances a running total in memory as each record in the bulk set is
+          processed — so Opp B's bracket correctly starts at $110k, not $80k.
+        </figcaption>
+      </figure>
+
+      <p class="muted">
+        Verified by <code>OpportunityCommissionTriggerHandlerTest</code>'s
+        same-rep bulk-close tests (2 and 3 records in one DML) and a 200-record
+        bulk test confirming no governor-limit violation under this pattern.
+      </p>
+    </section>
+
+    <section id="spec-001">
+      <p class="section-eyebrow">specs/001-commission-calculation-engine</p>
+      <h2>The core engine</h2>
+      <p>
+        Four prioritized user stories, explicit edge cases (same-rep bulk close,
+        tier-boundary-spanning deals, direct-insert-as-Closed-Won, configuration
+        gaps), a dedicated Out of Scope section, and documented assumptions
+        (calendar year not fiscal, single currency, ascending-Id ordering for
+        bulk same-rep ties).
+      </p>
+
+      <h3>Tier configuration</h3>
+      <div class="card card-flush scroll-x">
+        <table>
+          <tr>
+            <th>Tier</th>
+            <th class="num">Ceiling</th>
+            <th class="num">Rate</th>
+          </tr>
+          <tr>
+            <td>Tier 1</td>
+            <td class="num">Up to $50,000</td>
+            <td class="num">5%</td>
+          </tr>
+          <tr>
+            <td>Tier 2</td>
+            <td class="num">$50,000 – $100,000</td>
+            <td class="num">7%</td>
+          </tr>
+          <tr>
+            <td>Tier 3</td>
+            <td class="num">Above $100,000</td>
+            <td class="num">10%</td>
+          </tr>
+        </table>
+      </div>
+      <p class="muted">
+        Stored in <code>Commission_Tier__mdt</code> — a Custom Metadata Type,
+        the one pre-approved exception to "standard objects only,"
+        admin-editable without touching code.
+      </p>
+
+      <h3>Gate discipline, made concrete</h3>
+      <p>
+        The requirements-quality gate wasn't a formality: the first drafted
+        <code>spec.md</code> had a real scope gap — FR-006's ordering rule
+        didn't account for direct-insert-as-Closed-Won, where no
+        <code>Id</code> yet exists to order by. The gate caught it; the next
+        commit added FR-006a and the corresponding edge case before planning
+        began.
+      </p>
+    </section>
+
+    <section id="spec-002">
+      <p class="section-eyebrow">specs/002-commission-console-app</p>
+      <h2>The console app</h2>
+      <p>
+        A UI-only extension — <strong>zero new business logic</strong>. The
+        graduated calculation, the bulk ordering above, and the
+        configuration-gap guard from spec 001 are untouched. This spec covers a
+        themed Lightning App (<code>RevOps Commission Console</code>): a Home
+        dashboard, a rebuilt stage path with click-to-jump navigation and
+        win/loss celebration animations, a custom Details / Highlights /
+        Commission Breakdown record page, and a Reports page with a win-rate
+        donut and commission-by-month/tier charts.
+      </p>
+      <p>
+        Built through a strict workflow: every visual direction was mocked up
+        and approved <em>before</em> a line of LWC was written — six user
+        stories, each independently reviewable against a live screenshot before
+        moving to the next.
+      </p>
+    </section>
+
+    <section id="fixes-log">
+      <p class="section-eyebrow">Agent Direction Evidence</p>
+      <h2>Durable fixes log</h2>
+      <p>
+        Seven real mistakes, each caught during actual deployment or usage
+        against a live org — not staged, not hypothetical — each logged in
+        <code>CLAUDE.md</code> with a concrete rule so the same class of mistake
+        doesn't recur silently in a later session. Expand any entry for the full
+        story.
+      </p>
+
+      <details class="fix">
+        <summary>@TestVisible on a class doesn't cascade to its fields</summary>
+        <div class="fix-body">
+          <p>
+            <code>CalculationResult</code> was declared
+            <code>@TestVisible private class</code> with plain private fields
+            inside. Deploy failed: "Variable is not visible" on every field
+            access from the test class.
+          </p>
+          <div class="rule">
+            <b>Rule:</b> annotate every field a test needs individually — the
+            annotation does not cascade from the class.
+          </div>
+        </div>
+      </details>
+
+      <details class="fix">
+        <summary>
+          Custom Metadata record XML needs an explicit xsi namespace
+        </summary>
+        <div class="fix-body">
+          <p>
+            A typed <code>&lt;value xsi:type="xsd:double"&gt;</code> without
+            <code>xmlns:xsi</code> on the root element failed: "The prefix 'xsi'
+            ... is not bound."
+          </p>
+          <div class="rule">
+            <b>Rule:</b> any CMDT record using a typed value must declare the
+            xsi namespace alongside the standard metadata namespace.
+          </div>
+        </div>
+      </details>
+
+      <details class="fix">
+        <summary>
+          Never hand-author a FlexiPage's template reference from memory
+        </summary>
+        <div class="fix-body">
+          <p>
+            A guessed
+            <code>flexipage:defaultRecordHomeTemplateDesktop</code> reference
+            doesn't exist in this org. No verified reference was available to
+            copy from.
+          </p>
+          <div class="rule">
+            <b>Rule:</b> retrieve a real, already-deployed page's template name
+            first, or skip the custom FlexiPage entirely and rely on component
+            targeting placed via App Builder.
+          </div>
+        </div>
+      </details>
+
+      <details class="fix">
+        <summary>
+          CMDT record deployment blocked at the org/platform level
+        </summary>
+        <div class="fix-body">
+          <p>
+            Deploying three seed records failed with a generic
+            <code>UNKNOWN_EXCEPTION</code> across five independent attempts
+            (source format, MDAPI format, Tooling API insert) while the CMDT
+            object/fields, Apex, and LWC all deployed cleanly in isolation — a
+            genuine org-side limitation, resolved via manual Setup creation and
+            verified with <code>sf data query</code>.
+          </p>
+          <div class="rule">
+            <b>Rule:</b> isolate object/fields from records before concluding
+            it's org-level; try both deploy formats and a Tooling API insert
+            before manual creation.
+          </div>
+        </div>
+      </details>
+
+      <details class="fix">
+        <summary>
+          Newly deployed custom fields aren't automatically queryable
+        </summary>
+        <div class="fix-body">
+          <p>
+            Every test failed with "No such column" immediately after a
+            successful field deploy — even a plain
+            <code>sf data query</code> outside Apex failed identically. Root
+            cause: Metadata API field deploys don't grant Field-Level Security
+            to any profile; without FLS, SOQL reports the field as nonexistent,
+            not merely inaccessible.
+          </p>
+          <div class="rule">
+            <b>Rule:</b> check FLS via <code>FieldDefinition</code> (Tooling
+            API) before assuming a "No such column" error means the field didn't
+            deploy; fix with a PermissionSet, not a re-deploy.
+          </div>
+        </div>
+      </details>
+
+      <details class="fix">
+        <summary>
+          A nested Apex class's fields need their own @AuraEnabled
+        </summary>
+        <div class="fix-body">
+          <p>
+            <code>TierSlice</code>'s fields were plain <code>public</code>, not
+            <code>@AuraEnabled</code>. Apex-side tests passed regardless
+            (server-side Apex reads plain fields fine) — the bug only surfaced
+            in the real LWC, weeks after specs/001 shipped, as blank
+            Amount/Rate/Commission cells in the breakdown table.
+          </p>
+          <div class="rule">
+            <b>Rule:</b> every field of every class returned (even nested) from
+            an <code>@AuraEnabled</code> method needs its own annotation. Apex
+            tests alone cannot catch this — it's only visible by rendering the
+            real component against real data.
+          </div>
+        </div>
+      </details>
+
+      <details class="fix">
+        <summary>
+          A deployed Custom Application isn't visible in the App Launcher by
+          default
+        </summary>
+        <div class="fix-body">
+          <p>
+            <code>RevOps_Commission_Console</code> deployed cleanly and showed
+            in Setup → App Manager, but didn't appear in the App Launcher for
+            any user, including the org admin. App Manager visibility is a
+            setup-time view, not a user-facing grant.
+          </p>
+          <div class="rule">
+            <b>Rule:</b> grant <code>applicationVisibilities</code> on a
+            PermissionSet explicitly — the third confirmed instance in this
+            project of "deployed but invisible without an explicit grant," after
+            FLS on fields and this.
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="testing">
+      <p class="section-eyebrow">Verification</p>
+      <h2>Testing evidence</h2>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="num">31 / 31</div>
+          <div class="label">Apex tests passing</div>
+        </div>
+        <div class="stat">
+          <div class="num">96%</div>
+          <div class="label">Org-wide coverage</div>
+        </div>
+        <div class="stat">
+          <div class="num">200</div>
+          <div class="label">
+            Record bulk test, zero governor-limit violations
+          </div>
+        </div>
+      </div>
+      <p>
+        Coverage spans the full layered stack —
+        <code>CommissionCalculationService</code>, both selectors, the trigger
+        handler, and every controller — including the same-rep bulk-close
+        scenario at 2, 3, and 200 records in a single transaction.
+      </p>
+    </section>
+
+    <section id="live-data">
+      <p class="section-eyebrow">Beyond unit tests</p>
+      <h2>Live data validation</h2>
+      <p>
+        Passing tests confirm the code does what the tests assert. To confirm it
+        does the <em>right thing</em>, the same math was independently
+        re-derived by hand against real Closed Won Opportunities in the deployed
+        org, ordered by when they actually closed:
+      </p>
+
+      <div class="card card-flush scroll-x">
+        <table>
+          <tr>
+            <th>Opportunity</th>
+            <th class="num">Amount</th>
+            <th class="num">Cumulative before</th>
+            <th class="num">Commission</th>
+          </tr>
+          <tr>
+            <td>Opp 1</td>
+            <td class="num">$51,000</td>
+            <td class="num">$0</td>
+            <td class="num">$2,570.00</td>
+          </tr>
+          <tr>
+            <td>Blue Horizon ERP Upgrade</td>
+            <td class="num">$30,000</td>
+            <td class="num">$51,000</td>
+            <td class="num">$2,100.00</td>
+          </tr>
+          <tr>
+            <td>Vertex Analytics Platform</td>
+            <td class="num">$783</td>
+            <td class="num">$81,000</td>
+            <td class="num">$54.81</td>
+          </tr>
+          <tr>
+            <td>Orion Sales Automation Rollout</td>
+            <td class="num">$2,390</td>
+            <td class="num">$81,783</td>
+            <td class="num">$167.30</td>
+          </tr>
+          <tr>
+            <td>Nova Security Suite Deployment</td>
+            <td class="num">$23,000</td>
+            <td class="num">$84,173</td>
+            <td class="num">$1,825.19</td>
+          </tr>
+        </table>
+      </div>
+
+      <p>
+        <strong>Nova Security Suite Deployment</strong> is the interesting row —
+        it's the one deal that actually crosses a tier boundary mid-calculation:
+        cumulative revenue enters at $84,173 (Tier 2) and exits at $107,173
+        (past the $100,000 Tier 3 ceiling). Hand-checking the split:
+      </p>
+      <div class="worked-example card">
+        <div>$84,173 &rarr; $100,000</div>
+        <div>=</div>
+        <div>$15,827 &times; 7% = $1,107.89</div>
+        <div>$100,000 &rarr; $107,173</div>
+        <div>=</div>
+        <div>$7,173 &times; 10% = $717.30</div>
+        <div style="font-weight: 700; color: var(--navy-deep)">Total</div>
+        <div style="font-weight: 700">=</div>
+        <div style="font-weight: 700; color: var(--navy-deep)">
+          $1,825.19 &check;
+        </div>
+      </div>
+      <p class="muted">
+        Matches the persisted <code>Commission__c</code> value exactly — the
+        graduated bracket math holds on real, unstaged production-like data, not
+        just fixture data inside a test method.
+      </p>
+    </section>
+
+    <section id="repo">
+      <p class="section-eyebrow">Source</p>
+      <h2>Repository</h2>
+      <p>
+        Full history — spec, plan, gate corrections, implementation, and every
+        fix above — is on GitHub, deployable from source with zero required
+        manual Setup steps beyond the two documented exceptions in the Durable
+        Fixes Log.
+      </p>
+      <p>
+        <a
+          class="repo-link"
+          href="https://github.com/Udaybabubojja/SDD-Capstone"
+          target="_blank"
+          rel="noopener"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 16 16"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+            ></path>
+          </svg>
+          View on GitHub &rarr;
+        </a>
+      </p>
+      <p class="muted" style="margin-top: 16px">
+        Branches: <span class="branch-pill">master</span> &middot;
+        <span class="branch-pill">001-commission-calculation-engine</span>
+        &middot; <span class="branch-pill">002-commission-console-app</span>
+      </p>
+    </section>
+  </main>
+</div>

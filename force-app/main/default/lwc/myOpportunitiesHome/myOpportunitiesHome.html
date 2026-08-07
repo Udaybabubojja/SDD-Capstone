@@ -10,7 +10,13 @@
 
     <div class="rcc-card">
       <div class="rcc-card-header">
-        <h2><span class="rcc-icon-dot">&#9702;</span>My Opportunities</h2>
+        <h2>
+          <lightning-icon
+            icon-name="utility:opportunity"
+            size="x-small"
+          ></lightning-icon
+          ><span>My Opportunities</span>
+        </h2>
       </div>
 
       <template if:true={isLoading}>

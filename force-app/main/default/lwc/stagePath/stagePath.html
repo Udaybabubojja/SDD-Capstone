@@ -9,7 +9,13 @@
         <template for:each={steps} for:item="step">
           <div key={step.key} class={step.cssClass}>
             <span class="rcc-step-num">
-              <template if:true={step.showCheck}>&#10003;</template>
+              <template if:true={step.showCheck}>
+                <lightning-icon
+                  icon-name="utility:check"
+                  size="xx-small"
+                  variant="inverse"
+                ></lightning-icon>
+              </template>
             </span>
             <span class="rcc-step-label">{step.label}</span>
           </div>
@@ -20,32 +26,29 @@
         <span class="rcc-path-hint">{hint}</span>
         <div class="rcc-path-btns">
           <template if:true={isClosed}>
-            <button
-              class="rcc-lost-link"
+            <lightning-button
+              variant="destructive-text"
+              label="Reopen Opportunity"
               onclick={handleReopen}
               disabled={isSaving}
-            >
-              Reopen Opportunity
-            </button>
+            ></lightning-button>
           </template>
           <template if:false={isClosed}>
             <template if:true={canMarkLost}>
-              <button
-                class="rcc-lost-link"
+              <lightning-button
+                variant="destructive-text"
+                label="Mark as Closed Lost"
                 onclick={handleMarkLost}
                 disabled={isSaving}
-              >
-                Mark as Closed Lost
-              </button>
+              ></lightning-button>
             </template>
             <template if:true={canAdvance}>
-              <button
-                class="rcc-mark-btn"
+              <lightning-button
+                variant="brand"
+                label="Mark Stage as Complete"
                 onclick={handleMarkComplete}
                 disabled={isSaving}
-              >
-                Mark Stage as Complete
-              </button>
+              ></lightning-button>
             </template>
           </template>
         </div>

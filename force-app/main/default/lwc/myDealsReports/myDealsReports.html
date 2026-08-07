@@ -16,7 +16,13 @@
       <div class="rcc-reports-grid">
         <div class="rcc-card">
           <div class="rcc-card-header">
-            <h2><span class="rcc-icon-dot">&#9682;</span>Win Rate</h2>
+            <h2>
+              <lightning-icon
+                icon-name="utility:metrics"
+                size="x-small"
+              ></lightning-icon
+              ><span>Win Rate</span>
+            </h2>
           </div>
           <div class="rcc-meter-wrap">
             <template if:true={hasDeals}>
@@ -70,7 +76,11 @@
         <div class="rcc-card">
           <div class="rcc-card-header">
             <h2>
-              <span class="rcc-icon-dot">&#9642;</span>Commission by Month
+              <lightning-icon
+                icon-name="utility:date_input"
+                size="x-small"
+              ></lightning-icon
+              ><span>Commission by Month</span>
             </h2>
           </div>
           <div class="rcc-bars">
@@ -93,7 +103,13 @@
 
         <div class="rcc-card rcc-span-2">
           <div class="rcc-card-header">
-            <h2><span class="rcc-icon-dot">&#9737;</span>Commission by Tier</h2>
+            <h2>
+              <lightning-icon
+                icon-name="utility:money"
+                size="x-small"
+              ></lightning-icon
+              ><span>Commission by Tier</span>
+            </h2>
           </div>
           <div class="rcc-bars">
             <template if:true={hasTierData}>

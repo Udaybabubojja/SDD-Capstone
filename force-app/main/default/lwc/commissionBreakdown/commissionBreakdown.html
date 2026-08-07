@@ -1,16 +1,21 @@
 <template>
   <div class="rcc-card">
     <div class="rcc-card-header">
-      <h2><span class="rcc-icon-dot">$</span>Commission Breakdown</h2>
-      <button
-        class="rcc-refresh-btn"
+      <h2>
+        <lightning-icon
+          icon-name="utility:money"
+          size="x-small"
+          variant="inverse"
+        ></lightning-icon>
+        <span>Commission Breakdown</span>
+      </h2>
+      <lightning-button
+        variant="inverse"
+        label={refreshLabel}
+        icon-name="utility:refresh"
         onclick={handleRefresh}
         disabled={isRefreshing}
-      >
-        <span class={spinnerClass}>&#8635;</span>
-        <template if:true={isRefreshing}>Refreshing&hellip;</template>
-        <template if:false={isRefreshing}>Refresh</template>
-      </button>
+      ></lightning-button>
     </div>
 
     <div class="rcc-card-body">
@@ -18,20 +23,11 @@
         <p class="rcc-error">{error}</p>
       </template>
 
-      <template if:true={isRefreshing}>
-        <div class="rcc-loading">
-          <span class="rcc-spinner-ring"></span>
-          Fetching the latest commission data&hellip;
-        </div>
-      </template>
-
-      <template if:false={isRefreshing}>
+      <template if:false={error}>
         <template if:false={hasBreakdown}>
-          <template if:false={error}>
-            <p class="rcc-muted">
-              No commission has been calculated for this Opportunity yet.
-            </p>
-          </template>
+          <p class="rcc-muted">
+            No commission has been calculated for this Opportunity yet.
+          </p>
         </template>
 
         <template if:true={hasBreakdown}>
@@ -66,7 +62,7 @@
                   <td class="rcc-num rcc-tabular">
                     <lightning-formatted-number
                       value={slice.rate}
-                      format-style="percent-fixed"
+                      format-style="percent"
                     ></lightning-formatted-number>
                   </td>
                   <td class="rcc-num rcc-tabular">

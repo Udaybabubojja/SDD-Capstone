@@ -61,8 +61,7 @@
 .rcc-card {
   background: #fff;
   border: 1px solid var(--rcc-border);
-  border-radius: 16px;
-  box-shadow: 0 8px 24px rgba(47, 111, 237, 0.12);
+  border-radius: 12px;
   overflow: hidden;
 }
 
@@ -80,19 +79,6 @@
   display: flex;
   align-items: center;
   gap: 9px;
-}
-
-.rcc-icon-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  background: #ffede3;
-  color: #ff7a45;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 800;
 }
 
 .rcc-meter-wrap {

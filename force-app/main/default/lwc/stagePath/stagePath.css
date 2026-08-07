@@ -17,7 +17,7 @@
     -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background: #fff;
   border: 1px solid var(--rcc-border);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 16px 18px;
   margin-bottom: 16px;
 }
@@ -75,14 +75,130 @@
   color: var(--rcc-ink-mute);
 }
 
-.rcc-chevron-won {
-  background: var(--rcc-good);
+/* Closed Lost greys out every earlier stage - those steps didn't lead
+   anywhere, so no checkmarks and no green, but the labels stay legible
+   in white against the grey fill. */
+.rcc-chevron-lost-done {
+  background: #8b909e;
   color: #fff;
 }
 
-.rcc-chevron-lost {
-  background: var(--rcc-critical);
+.rcc-step-icon {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* The final closed segment is a destination, not a step pointing onward -
+   drop the arrow tip for a rounded pill. Default state shows only the
+   icon; hovering reveals the "Closed Won"/"Closed Lost" label via a pure
+   CSS width/opacity transition. */
+.rcc-chevron-final-pill {
+  clip-path: none;
+  border-radius: 999px;
+  padding: 0 18px;
+  margin-right: 0;
+  height: 40px;
+  font-size: 13px;
+  cursor: default;
+  transition: transform 0.15s ease;
+}
+
+.rcc-chevron-final-pill:hover {
+  transform: scale(1.02);
+}
+
+.rcc-chevron-final-won {
+  background: linear-gradient(90deg, var(--rcc-good), #3c9862);
   color: #fff;
+}
+
+.rcc-chevron-final-lost {
+  background: linear-gradient(90deg, #7c8291, #656b7a);
+  color: #fff;
+}
+
+.rcc-pill-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width 0.25s ease,
+    opacity 0.2s ease 0.05s,
+    margin-left 0.25s ease;
+}
+
+.rcc-chevron-final-pill:hover .rcc-pill-label {
+  max-width: 140px;
+  opacity: 1;
+  margin-left: 2px;
+}
+
+/* Touch devices have no hover - never hide the label from anyone who can't
+   trigger the reveal. */
+@media (hover: none) {
+  .rcc-pill-label {
+    max-width: 140px;
+    opacity: 1;
+    margin-left: 2px;
+  }
+}
+
+.rcc-chevron-clickable {
+  cursor: pointer;
+}
+
+.rcc-chevron-clickable:hover {
+  background: var(--rcc-border);
+}
+
+/* Clicking a chevron only selects it, pending confirmation via "Mark Stage
+   as Complete" - shown with the same navy/white treatment as the current
+   stage, since it represents where the deal would move to. */
+.rcc-chevron-selected {
+  background: var(--rcc-navy);
+  color: #fff;
+  font-weight: 800;
+}
+
+@keyframes rcc-shake-kf {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.rcc-shake {
+  animation: rcc-shake-kf 0.5s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rcc-shake {
+    animation: none;
+  }
+}
+
+.rcc-celebration-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
 }
 
 .rcc-path-actions {

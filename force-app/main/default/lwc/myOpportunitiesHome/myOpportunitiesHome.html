@@ -1,5 +1,5 @@
 <template>
-  <div class="rcc-page">
+  <div class="rcc-page" style={pageStyle}>
     <div class="rcc-greeting">
       <p class="rcc-eyebrow">RevOps Commission Console</p>
       <h1>{greeting}</h1>
@@ -8,14 +8,15 @@
       </p>
     </div>
 
-    <div class="rcc-card">
+    <div class="rcc-card rcc-glass">
       <div class="rcc-card-header">
         <h2>
           <lightning-icon
-            icon-name="utility:opportunity"
+            icon-name="standard:opportunity"
             size="x-small"
-          ></lightning-icon
-          ><span>My Opportunities</span>
+            class="rcc-header-icon"
+          ></lightning-icon>
+          <span>Your Opportunities</span>
         </h2>
       </div>
 

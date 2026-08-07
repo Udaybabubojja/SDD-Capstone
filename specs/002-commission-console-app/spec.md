@@ -4,7 +4,7 @@
 
 **Created**: 2026-08-07
 
-**Status**: Draft — awaiting review before implementation
+**Status**: Implemented — all 6 user stories built, deployed, and manually validated against a live org
 
 **Input**: User request: extend the Tiered Commission Calculation Engine (specs/001-commission-calculation-engine) with a dedicated, branded app: a customized Opportunity layout, a smoother/refreshable version of the existing commission breakdown display, and a "My Commission This Year" summary tile — reusing existing data, no new objects.
 
@@ -122,6 +122,8 @@ A user wants to see how their own pipeline is converting and how their commissio
 - "Reopen Opportunity" always targets the org's default (first) Stage picklist value, regardless of which stage the Opportunity was in before it closed — this is a deliberate simplification (see Assumptions), not an attempt to reconstruct prior history.
 - Reports charts when the user has Opportunities but none Closed Won/Lost this year: win-rate shows 0/0; both bar charts show all-zero/empty series — none of this errors.
 - Commission by Tier when a Closed Won Opportunity's `Commission_Tier_Breakdown__c` is null or blank (e.g., pre-existing data from before specs/001 existed): contributes nothing to any tier's total, not an error, consistent with specs/001's own null-handling precedent.
+- A user with `prefers-reduced-motion` enabled at the OS/browser level: the close celebration/acknowledgment animation (FR-016) MUST NOT play at all, not merely play a reduced version.
+- The record header (highlights) MUST reflect the same theme as the rest of this app rather than the platform-default highlights panel styling (FR-017).
 
 ## Requirements _(mandatory)_
 
@@ -143,6 +145,8 @@ A user wants to see how their own pipeline is converting and how their commissio
 - **FR-013**: The Reports tab MUST show, scoped to the running user's own Opportunities for the current calendar year: a Won-vs-Lost win-rate indicator, a Commission by Month bar chart, and a Commission by Tier bar chart.
 - **FR-014**: Every Reports tab visualization MUST handle a zero-data state (no matching Opportunities) by rendering as empty/zero, never as an error.
 - **FR-015**: The Opportunity record page MUST show a themed Details section for viewing and editing standard Opportunity fields (Account, Owner, Amount, Close Date, Stage, Type), visually consistent with the rest of this app rather than left as unthemed default styling.
+- **FR-016**: Immediately after a user closes an Opportunity from the stage-progression control, System MUST play a brief, full-viewport visual acknowledgment distinct for each outcome (a celebratory effect for Closed Won, a calmer/muted effect for Closed Lost) — but only as a direct result of that save action, never merely from loading a page for an Opportunity that was already closed earlier.
+- **FR-017**: The Opportunity record page's header (highlights) MUST be a themed component consistent with the rest of this app, not the platform-default highlights panel.
 
 ### Key Entities
 

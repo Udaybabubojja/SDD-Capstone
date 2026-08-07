@@ -1,0 +1,130 @@
+:host {
+  --rcc-navy: #1f2a56;
+  --rcc-gold: #0b5cff;
+  --rcc-gold-bg: #e6edff;
+  --rcc-good: #2f7d4f;
+  --rcc-good-bg: #e7f2eb;
+  --rcc-critical: #b3453e;
+  --rcc-critical-bg: #f7e9e8;
+  --rcc-ink: #1b2340;
+  --rcc-ink-soft: #565f7e;
+  --rcc-ink-mute: #8890a8;
+  --rcc-border: #e4e1d8;
+}
+
+.rcc-highlights {
+  font-family:
+    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #fff;
+  border: 1px solid var(--rcc-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(20, 25, 45, 0.06);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  color: var(--rcc-ink);
+}
+
+.rcc-hl-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.rcc-hl-name-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.rcc-hl-name-bar {
+  width: 3px;
+  align-self: stretch;
+  background: var(--rcc-gold);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.rcc-hl-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rcc-ink-mute);
+  margin: 0 0 4px;
+}
+
+.rcc-hl-name {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  letter-spacing: -0.01em;
+  color: var(--rcc-navy);
+}
+
+.rcc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 100px;
+  padding: 5px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.rcc-chip-won {
+  background: var(--rcc-good-bg);
+  color: var(--rcc-good);
+}
+
+.rcc-chip-lost {
+  background: var(--rcc-critical-bg);
+  color: var(--rcc-critical);
+}
+
+.rcc-chip-open {
+  background: var(--rcc-gold-bg);
+  color: var(--rcc-gold);
+}
+
+.rcc-hl-meta {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rcc-border);
+  padding-top: 12px;
+}
+
+.rcc-hl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rcc-hl-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--rcc-ink-mute);
+}
+
+.rcc-hl-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rcc-ink);
+}
+
+.rcc-hl-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rcc-navy);
+  text-decoration: underline;
+}
+
+.rcc-error {
+  color: var(--rcc-critical);
+  font-size: 13px;
+}

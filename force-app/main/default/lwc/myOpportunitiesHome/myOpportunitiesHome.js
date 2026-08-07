@@ -4,11 +4,14 @@ import { getRecord } from "lightning/uiRecordApi";
 import USER_ID from "@salesforce/user/Id";
 import NAME_FIELD from "@salesforce/schema/User.FirstName";
 import getMyOpportunities from "@salesforce/apex/MyOpenOpportunitiesController.getMyOpportunities";
+import HOME_BACKGROUND from "@salesforce/resourceUrl/homeBackground";
 
 const CLOSED_WON = "won";
 const CLOSED_LOST = "lost";
 const NEGOTIATION_LIKE = "negotiation";
 const OPEN = "open";
+
+let flexipageHeaderHidden = false;
 
 function stageVariant(row) {
   if (row.isWon) {
@@ -67,6 +70,19 @@ export default class MyOpportunitiesHome extends NavigationMixin(
 
   get hasRows() {
     return this.rows.length > 0;
+  }
+
+  get pageStyle() {
+    return `background-image: url(${HOME_BACKGROUND});`;
+  }
+
+  connectedCallback() {
+    if (!flexipageHeaderHidden) {
+      flexipageHeaderHidden = true;
+      const style = document.createElement("style");
+      style.innerText = "app_flexipage-header { display: none !important; }";
+      document.head.appendChild(style);
+    }
   }
 
   handleOpenRecord(event) {

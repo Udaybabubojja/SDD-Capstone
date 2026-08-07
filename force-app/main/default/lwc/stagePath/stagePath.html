@@ -1,5 +1,5 @@
 <template>
-  <div class="rcc-path-wrap">
+  <div class={wrapClass}>
     <template if:true={error}>
       <p class="rcc-error">{error}</p>
     </template>
@@ -7,15 +7,27 @@
     <template if:false={error}>
       <div class="rcc-path-track">
         <template for:each={chevrons} for:item="step">
-          <div key={step.key} class={step.cssClass} title={step.label}>
+          <div
+            key={step.key}
+            class={step.cssClass}
+            title={step.label}
+            data-clickable={step.clickable}
+            data-close-action={step.isCloseAction}
+            data-value={step.value}
+            onclick={handleChevronClick}
+          >
             <template if:true={step.showCheck}>
-              <lightning-icon
-                icon-name="utility:check"
-                size="xx-small"
-                variant="inverse"
-              ></lightning-icon>
+              <span class="rcc-step-icon">✓</span>
             </template>
-            <span>{step.label}</span>
+            <template if:true={step.showX}>
+              <span class="rcc-step-icon">✕</span>
+            </template>
+            <template if:true={step.hoverLabel}>
+              <span class="rcc-pill-label">{step.label}</span>
+            </template>
+            <template if:false={step.hoverLabel}>
+              <span>{step.label}</span>
+            </template>
           </div>
         </template>
       </div>
@@ -49,6 +61,10 @@
           </template>
         </div>
       </div>
+    </template>
+
+    <template if:true={celebration}>
+      <canvas class="rcc-celebration-canvas"></canvas>
     </template>
   </div>
 </template>

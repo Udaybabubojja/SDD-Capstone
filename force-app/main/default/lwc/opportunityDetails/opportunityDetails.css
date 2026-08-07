@@ -1,5 +1,5 @@
 :host {
-  --rcc-gold: #a9812e;
+  --rcc-gold: #0b5cff;
   --rcc-ink: #1b2340;
   --rcc-border: #e4e1d8;
 }
@@ -9,7 +9,7 @@
     -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background: #fff;
   border: 1px solid var(--rcc-border);
-  border-radius: 10px;
+  border-radius: 8px;
   box-shadow: 0 1px 2px rgba(20, 25, 45, 0.06);
   overflow: hidden;
 }

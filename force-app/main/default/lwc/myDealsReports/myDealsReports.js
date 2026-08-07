@@ -1,5 +1,6 @@
 import { LightningElement, wire } from "lwc";
 import getMyDealsReport from "@salesforce/apex/MyDealsReportsController.getMyDealsReport";
+import HOME_BACKGROUND from "@salesforce/resourceUrl/homeBackground";
 
 const MONTH_LABELS = [
   "Jan",
@@ -17,6 +18,8 @@ const MONTH_LABELS = [
 ];
 const RADIUS = 70;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+let flexipageHeaderHidden = false;
 
 export default class MyDealsReports extends LightningElement {
   wonCount = 0;
@@ -93,5 +96,18 @@ export default class MyDealsReports extends LightningElement {
 
   get hasTierData() {
     return this.tierBars.length > 0;
+  }
+
+  get pageStyle() {
+    return `background-image: url(${HOME_BACKGROUND});`;
+  }
+
+  connectedCallback() {
+    if (!flexipageHeaderHidden) {
+      flexipageHeaderHidden = true;
+      const style = document.createElement("style");
+      style.innerText = "app_flexipage-header { display: none !important; }";
+      document.head.appendChild(style);
+    }
   }
 }

@@ -59,6 +59,22 @@ The original "Mark Stage as Complete" / "Mark as Closed Lost" pairing (two alway
 
 An earlier UI mockup showed a fully custom hover-to-edit card with per-field pencil icons and a manual Save/Cancel footer. Building that as real, working Apex-backed CRUD would duplicate validation, required-field enforcement, and error handling the platform's own `lightning-record-form` already provides correctly out of the box. `lightning-record-form` (in its default view mode) already renders exactly the described interaction — read-only fields with a pencil affordance on hover, and clicking any one switches the whole form to edit mode with real Save/Cancel — so `opportunityDetails` wraps it in this app's themed card chrome (header, gold accent bar) rather than reimplementing what the platform already does correctly. This trades a small amount of pixel-level control (the native form's internal field layout isn't fully restylable) for guaranteed-correct save/validation behavior with no new Apex.
 
+**Design decision — plain text glyphs (not `lightning-icon`) for the path's check/X marks**:
+
+`lightning-icon`'s fixed color variants (`inverse`, `success`, etc.) can't be tuned to match this app's exact custom palette, and a white (`inverse`) checkmark on the "done" stage segments' light-green background read as low-contrast in real use — a genuine, reported readability defect, not a taste preference. Replaced with plain `✓`/`✕` text glyphs that inherit `currentColor` from their parent segment automatically, so the mark is always exactly the same color as its segment's own text in every context (dark green on light-green "done" segments, white on the solid Closed Won/Lost banner) with zero per-context special-casing.
+
+**Design decision — show every open stage always, and drop the arrow tip on the single closed-state segment**:
+
+Two related, both real-usage-caught defects: (1) showing only stages up to current meant an early-pipeline deal rendered as one or two oversized segments splitting the whole width, unlike the standard Path's consistently-sized segments (fixed by always rendering every open stage plus the trailing "Closed" affordance, regardless of current position); (2) the single full-width Closed Won/Lost state kept the chevron's arrow-tip shape, which reads as "pointing toward something further" even though nothing follows a closed deal — fixed with a plain rounded-corner segment (`rcc-chevron-final`) used only for that one state.
+
+**Design decision — a self-contained Canvas animation for the close celebration, not an external library**:
+
+A brief, distinct visual acknowledgment on closing an Opportunity (confetti for Won, a muted radial pulse for Lost) was built as vanilla Canvas 2D drawing inside `stagePath` itself, triggered only from the success path of the `saveStage()` call that actually performed the close — not from the `getRecord` wire noticing an already-closed record, which would replay the animation on every page load of a closed deal. No external confetti library was considered: LWC's CSP blocks third-party script/CDN loading, and a ~40-line self-contained Canvas routine is simpler than working around that restriction. `prefers-reduced-motion` is checked before starting the animation at all (skipped entirely, not merely toned down), per FR-016's edge case.
+
+**Design decision — a themed `opportunityHighlights` component replacing the standard highlights panel**:
+
+The platform-default highlights panel (the gray header bar with action buttons) was the one remaining unthemed element on the record page after `stagePath`, `commissionBreakdown`, and `opportunityDetails` were all re-themed — leaving it as-is would have made the page read as an inconsistent patchwork. `opportunityHighlights` reads the same core fields (Name, Account, Amount, Close Date, Owner, Stage) via a single `getRecord` wire (including the related `Account.Name`/`Owner.Name` fields, which the UI API supports directly via dot-notation schema imports) and renders them in the app's own gradient-header style, with `NavigationMixin` for the Account link per CLAUDE.md's LWC navigation convention.
+
 **Design decision — real SLDS icons (`lightning-icon`/`lightning-button` icons) instead of Unicode glyph characters**:
 
 The first pass of every themed component (`commissionBreakdown`, `myOpportunitiesHome`, `myDealsReports`, `stagePath`) used Unicode symbol characters (e.g. `&#9682;`, `&#10003;`) inside plain `<span>` icon badges to match the UI mockup's static HTML quickly. In the real deployed org this rendered inconsistently and looked like a floating, off-system element rather than a native Salesforce control. Replaced with `lightning-icon` (for static icons) and `lightning-button`'s built-in `icon-name` (for the refresh/mark-stage/reopen actions), which guarantees correct, theme-consistent SVG rendering via the platform's own icon set, and dropped the custom drop-shadow "floating pill" button styling in favor of flatter, standard button variants (`brand`, `inverse`, `destructive-text`).
@@ -103,6 +119,7 @@ force-app/main/default/
     ├── stagePath/                                       # NEW - themed arrow-path stage progression (UI API, no Apex)
     ├── closeOpportunityModal/                            # NEW - lightning/modal Closed Won/Lost choice popup
     ├── opportunityDetails/                               # NEW - themed wrapper around lightning-record-form
+    ├── opportunityHighlights/                             # NEW - themed record header (replaces standard highlights panel)
     └── myDealsReports/                                  # NEW - win-rate meter + 2 bar charts
 ```
 

@@ -1,8 +1,8 @@
 :host {
   --rcc-navy: #1f2a56;
   --rcc-navy-deep: #141b3d;
-  --rcc-gold: #a9812e;
-  --rcc-gold-bg: #f5eedc;
+  --rcc-gold: #0b5cff;
+  --rcc-gold-bg: #e6edff;
   --rcc-ink: #1b2340;
   --rcc-ink-soft: #565f7e;
   --rcc-critical: #b3453e;
@@ -16,7 +16,7 @@
   color: var(--rcc-ink);
   background: #fff;
   border: 1px solid var(--rcc-border);
-  border-radius: 10px;
+  border-radius: 8px;
   box-shadow: 0 1px 2px rgba(20, 25, 45, 0.06);
   overflow: hidden;
 }

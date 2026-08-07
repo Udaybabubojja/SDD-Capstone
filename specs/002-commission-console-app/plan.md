@@ -43,32 +43,57 @@ The per-record breakdown (`getCommissionBreakdown(Id opportunityId)`) and the su
 
 `refreshApex(this.wiredResult)` is the standard, documented LWC mechanism for invalidating a `@wire` cache on demand — it's the smallest, most idiomatic change to the existing component (store the wire result reference, add a button, call `refreshApex`), versus converting the component to imperative Apex calls (larger diff, loses the automatic reactivity `@wire` gives for free on `recordId` changes).
 
+**Design decision — Home table via a dedicated Apex selector/controller, not `getListUi`**:
+
+The UI API's `getListUi`/`lightning-datatable` combination can render an Opportunity list without any custom Apex, but its view-scoping (which list view, which fields) is org-configuration-dependent and harder to guarantee matches spec.md's exact "my own Opportunities, these five columns, read-only Stage" requirement across any org state. A small dedicated selector (`MyOpenOpportunitiesSelector`) keeps this feature's data access consistent with the rest of the app's Controller → Selector layering and makes the exact shape unit-testable in Apex, rather than relying on runtime list-view configuration.
+
+**Design decision — Stage progression via `lightning/uiRecordApi` + `lightning/uiObjectInfoApi`, not custom Apex**:
+
+Advancing/losing/reopening a stage is a single-field `StageName` update and a picklist-order lookup — both are already first-class Lightning Data Service capabilities (`updateRecord`, `getPicklistValues`, `getObjectInfo`). Using them directly from the `stagePath` LWC means zero new Apex for this story, automatic cache consistency with any other component viewing the same record (including the existing `commissionBreakdown` card on the same page), and no risk of duplicating validation logic the platform already enforces on `StageName` writes. A custom Apex path was considered and rejected specifically because it would have to reimplement picklist-order lookup that `getPicklistValues` already provides correctly, including respecting record-type-specific picklist values if the org ever adds them.
+
+**Design decision — Reports tab as a custom LWC + Apex aggregates, not native Salesforce Reports**:
+
+A real Salesforce Report/Dashboard was considered (and was the original assumption in earlier discussion) but rejected for this implementation: Report metadata is data-dependent (a Report references a Report Type and folder that must already exist correctly in the target org) and, per specs/001's Durable Fixes Log entry on FlexiPage template guessing, this project has already hit real cost from hand-authoring complex metadata that turned out to reference something that didn't exist in the org. A custom LWC backed by Apex aggregate queries (`MyDealsReportsSelector`) is fully self-contained, deploys with zero dependency on pre-existing Report/folder state, and is unit-testable the same way every other piece of business logic in this project is.
+
 ## Project Structure
 
 ```text
 force-app/main/default/
 ├── applications/
-│   └── RevOps_Commission_Console.app-meta.xml       # NEW Lightning App
+│   └── RevOps_Commission_Console.app-meta.xml       # MODIFIED - adds Home and Reports tabs
+├── tabs/
+│   └── My_Deals_Report.tab-meta.xml                   # NEW custom tab hosting the Reports LWC page
 ├── flexipages/
-│   └── Opportunity_Record_Page.flexipage-meta.xml     # RETRIEVED real page (replaces the dropped placeholder from 001)
+│   ├── Opportunity_Record_Page.flexipage-meta.xml     # RETRIEVED real page (from specs/001 gap fix)
+│   ├── RevOps_Console_Home.flexipage-meta.xml         # RETRIEVED after App Builder creation (Home page)
+│   └── My_Deals_Report_Page.flexipage-meta.xml        # RETRIEVED after App Builder creation (App page)
 ├── classes/
 │   ├── MyCommissionSummaryController.cls              # NEW - with sharing, one aggregate SOQL
-│   └── MyCommissionSummaryControllerTest.cls
+│   ├── MyCommissionSummaryControllerTest.cls
+│   ├── MyOpenOpportunitiesSelector.cls                 # NEW - with sharing, Home table data
+│   ├── MyOpenOpportunitiesController.cls
+│   ├── MyOpenOpportunitiesControllerTest.cls
+│   ├── MyDealsReportsSelector.cls                      # NEW - with sharing, win-rate + 2 aggregates
+│   ├── MyDealsReportsController.cls
+│   └── MyDealsReportsControllerTest.cls
 └── lwc/
-    ├── commissionBreakdown/                            # MODIFIED - adds refresh button + refreshApex
-    └── myCommissionSummary/                            # NEW - summary tile
-        ├── myCommissionSummary.js
-        ├── myCommissionSummary.html
-        └── myCommissionSummary.js-meta.xml
+    ├── commissionBreakdown/                            # MODIFIED - adds refresh button + refreshApex, restyled
+    ├── myCommissionSummary/                            # NEW - summary tile
+    ├── myOpportunitiesHome/                             # NEW - greeting + read-only Opportunities table
+    ├── stagePath/                                       # NEW - themed stage progression (UI API, no Apex)
+    └── myDealsReports/                                  # NEW - win-rate meter + 2 bar charts
 ```
 
 ## Manual Validation
 
 Beyond the Apex unit tests (aggregate controller logic), the following must be walked through by hand in `CapstoneProject` before this is considered done, since App/FlexiPage/Permission Set behavior is not exercised by Apex tests:
 
-1. **App Launcher check**: open the App Launcher, search "RevOps Commission Console," open it, and confirm it lands on an Opportunities list view with the app's own branding/icon visible in the nav bar — not a generic/default app shell. This directly validates spec.md User Story 1's acceptance scenario.
+1. **App Launcher check**: open the App Launcher, search "RevOps Commission Console," open it, and confirm it lands on the Home tab with the app's own branding/icon visible in the nav bar — not a generic/default app shell. This directly validates spec.md User Story 1's acceptance scenario.
 2. Confirm the retrieved `Opportunity_Record_Page` renders correctly when opened from within the new app (not just from the standard Sales app), since FlexiPage assignment can be app-specific.
 3. Confirm the refresh button and summary tile are both visible to a non-admin-equivalent user if one exists in the org (see Risks below on Permission Set assignment); if only a single admin user exists in this trial org, note that as a known validation limitation rather than skipping the check silently.
+4. **Home dashboard**: confirm the greeting renders, the Opportunities table shows only the running user's own records, Stage renders as a read-only chip (no editable control anywhere in that table), and clicking a Name navigates to and opens that record on the Opportunities tab.
+5. **Stage progression**: on an open Opportunity, click "Mark Stage as Complete" and confirm `StageName` actually advances (not just a visual change) by refreshing and re-checking; on a Closed Won/Lost Opportunity, confirm only "Reopen Opportunity" is shown, and confirm clicking it actually sets `StageName` back to the default open stage.
+6. **Reports tab**: with at least one Closed Won and one Closed Lost Opportunity for the running user, confirm the win-rate indicator's counts match a manual count; confirm the two bar charts' values match a manual sum of `Commission__c` (by month) and the tier breakdown JSON (by tier) for that user's Closed Won Opportunities this year.
 
 ## Risks & Mitigations
 
@@ -77,6 +102,8 @@ Beyond the Apex unit tests (aggregate controller logic), the following must be w
 | **Lightning App visibility**: a new Custom Application is not automatically visible to any profile/user until assigned.                                                                                                      | The app could deploy successfully but be invisible in the App Launcher, silently failing spec.md SC-001 despite a "successful" deploy.                                                                                                                                                                  | Explicitly verify App Launcher visibility as a Manual Validation step (above), not just a successful `sf project deploy start`. If not visible, assign app access via a Permission Set (same mechanism already used in specs/001 for field-level security) rather than editing the System Administrator profile directly. |
 | **FlexiPage activation**: deploying a FlexiPage does not automatically make it the active page for the object, an app, or a profile - activation/assignment is separate from the metadata existing.                          | The record page could deploy cleanly but users could still see the _old_ default Opportunity page, making User Story 2/3 changes invisible even though the code is correct.                                                                                                                             | Manual Validation step 2 (above) explicitly opens the page from within the new app to confirm activation, not just deploy success. If not active, activate it via Setup - Lightning App Builder - Activation, same as the one-time manual step already documented for specs/001.                                          |
 | **Permission Set assignment**: specs/001 already hit a real FLS gap where a newly deployed field wasn't queryable until a Permission Set was deployed _and assigned_. The new summary controller/fields carry the same risk. | If any new Apex class or field this feature touches isn't covered by an assigned Permission Set (or isn't otherwise accessible), users will see empty/error states that look like bugs but are actually access gaps - exactly the failure mode already diagnosed once in CLAUDE.md's Durable Fixes Log. | Reuse or extend the existing `Commission_Engine_Access` Permission Set for any new field-level access this feature needs, and explicitly re-verify with a query (as done in specs/001) rather than assuming a successful deploy implies visibility.                                                                       |
+| **Hand-authored App/Home Page metadata**: specs/001 already lost time once to a hand-authored `FlexiPage` referencing a template that didn't exist. The new Home Page and Reports App Page carry the identical risk.         | Guessing a Lightning Page template name again risks repeating the exact diagnosed mistake in CLAUDE.md's Durable Fixes Log instead of learning from it.                                                                                                                                                 | Never hand-author these pages' XML. Create each one via Lightning App Builder in the org first (a short, explicit manual step, same pattern already proven for the Opportunity record page), then retrieve it with `sf project retrieve start` to get a verified, real template reference before committing it to source. |
+| **`StageName` picklist order isn't guaranteed to match "logical" pipeline order** if an admin has reordered picklist values in Setup.                                                                                        | "Mark Stage as Complete" could advance to an org-admin-reordered "next" value that doesn't match the pipeline order this app's design assumed, surprising a user.                                                                                                                                       | Read the order directly from `getObjectInfo`/`getPicklistValues` (the same source of truth the standard Path component itself uses) rather than hardcoding a stage list, so the control is always correct for whatever order is actually configured - documented as an explicit Assumption in spec.md.                    |
 
 ## Complexity Tracking
 

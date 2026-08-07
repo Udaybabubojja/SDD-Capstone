@@ -65,6 +65,63 @@ A rep wants a quick, at-a-glance answer to "how much have I earned in commission
 - The summary tile's total must reflect `Commission__c` as currently persisted (i.e., it reads the same field 001's trigger writes) — it does not re-run the graduated calculation independently, avoiding any risk of the aggregate and the per-record values disagreeing.
 - An Opportunity counted in the summary aggregate (Closed Won, this calendar year, owned by the running user) but with a null `Commission__c` — e.g. it closed before specs/001 was deployed, so the trigger never ran for it — is treated as $0 toward the total, not an error and not excluded from the Deal Count.
 
+### User Story 4 - Home Dashboard (Priority: P2)
+
+A user opening the app should immediately see a personal greeting and a working list of the Opportunities they're dealing with, without having to navigate to the Opportunities tab first.
+
+**Why this priority**: This is the app's actual landing experience (FR-001's "Home" tab) — without it, the app opens to an empty default Home page, undermining the whole point of a dedicated app.
+
+**Independent Test**: Open the app; the Home tab shows a greeting and a table of the running user's Opportunities (Name, Account, Amount, Commission, Stage); clicking an Opportunity Name navigates to and opens that record on the Opportunities tab.
+
+**Acceptance Scenarios**:
+
+1. **Given** a user opens the app, **When** the Home tab loads, **Then** it shows a personal greeting and a table of that user's own Opportunities — never another user's.
+2. **Given** the table is displayed, **When** the user clicks an Opportunity's Name, **Then** the Opportunities tab opens showing that specific record.
+3. **Given** the table is displayed, **Then** Stage is shown as a read-only, color-coded status indicator (not an editable control) — status changes happen only from the record page (User Story 5), never from this table.
+
+---
+
+### User Story 5 - Themed Stage Progression (Priority: P2)
+
+A user viewing an Opportunity wants to see and advance its sales stage using a visual, at-a-glance path — styled consistently with the rest of this app rather than the platform-default Path component.
+
+**Why this priority**: Directly requested UI, and a natural pairing with the existing Commission Breakdown card on the same record page — but it's a visual/interaction layer over data that already exists (`Opportunity.StageName`), so it ranks alongside the other P2 stories rather than above the app container.
+
+**Independent Test**: On an open Opportunity, the path shows every stage up to and including the current one, with completed stages checked and the current stage visually distinct; clicking "Mark Stage as Complete" advances the Opportunity to the next stage; on a Closed Won/Lost Opportunity, the path shows that end state with a "Reopen" action instead.
+
+**Acceptance Scenarios**:
+
+1. **Given** an open Opportunity at a non-final stage, **When** the record page loads, **Then** the path shows all stages up to the object's current one, with prior stages marked complete and the current stage highlighted.
+2. **Given** an open Opportunity, **When** the user clicks "Mark Stage as Complete," **Then** `StageName` advances to the next stage in the picklist's defined order and the path re-renders to reflect it.
+3. **Given** an open Opportunity, **When** the user clicks "Mark as Closed Lost," **Then** `StageName` is set to the org's Closed Lost stage.
+4. **Given** a Closed Won or Closed Lost Opportunity, **When** the record page loads, **Then** the path shows that closed state (not a mid-pipeline view) with a single "Reopen Opportunity" action, and no "Mark Stage as Complete" control.
+5. **Given** a Closed Opportunity, **When** the user clicks "Reopen Opportunity," **Then** `StageName` is set back to the org's first (default) open stage.
+
+---
+
+### User Story 6 - My Deals Reports (Priority: P3)
+
+A user wants to see how their own pipeline is converting and how their commission has built up over the year, without leaving the app or building a report themselves.
+
+**Why this priority**: Valuable but the narrowest-scoped and most "nice to have" of the six stories — informational only, no write behavior, additive to everything else.
+
+**Independent Test**: Open the Reports tab; see a win-rate indicator (Won vs. Lost count, this user's Opportunities only), a Commission by Month bar chart, and a Commission by Tier bar chart, each reflecting only the running user's own data for the current calendar year.
+
+**Acceptance Scenarios**:
+
+1. **Given** a user has both Closed Won and Closed Lost Opportunities this year, **When** they open Reports, **Then** the win-rate indicator shows the correct Won/Lost counts and percentage, scoped to their own records only.
+2. **Given** a user has zero Closed Won/Lost Opportunities this year, **When** they open Reports, **Then** the win-rate indicator shows 0/0 without erroring (consistent with User Story 3's zero-deals handling).
+3. **Given** a user has commission earned across several months this year, **When** they view Commission by Month, **Then** each month's bar reflects the sum of `Commission__c` for that user's Opportunities Closed Won in that month.
+4. **Given** a user has commission earned across multiple tiers this year, **When** they view Commission by Tier, **Then** each tier's bar reflects the sum of that tier's slice (from `Commission_Tier_Breakdown__c`) across all of that user's Opportunities Closed Won this year.
+
+### Edge Cases (Home Dashboard, Stage Progression, Reports)
+
+- Home table with zero Opportunities: shows an empty state, not an error.
+- A user with no picklist value after the current Stage (i.e., already at the last non-closed stage): "Mark Stage as Complete" advances to that final open stage's natural next value per the org's picklist order; if the picklist itself has no further value defined, the control is disabled rather than erroring.
+- "Reopen Opportunity" always targets the org's default (first) Stage picklist value, regardless of which stage the Opportunity was in before it closed — this is a deliberate simplification (see Assumptions), not an attempt to reconstruct prior history.
+- Reports charts when the user has Opportunities but none Closed Won/Lost this year: win-rate shows 0/0; both bar charts show all-zero/empty series — none of this errors.
+- Commission by Tier when a Closed Won Opportunity's `Commission_Tier_Breakdown__c` is null or blank (e.g., pre-existing data from before specs/001 existed): contributes nothing to any tier's total, not an error, consistent with specs/001's own null-handling precedent.
+
 ## Requirements _(mandatory)_
 
 ### Functional Requirements
@@ -76,11 +133,18 @@ A rep wants a quick, at-a-glance answer to "how much have I earned in commission
 - **FR-005**: The summary view's calendar-year window MUST match specs/001's definition (Jan 1–Dec 31) exactly.
 - **FR-006**: The summary view MUST always reflect the running user's own data; it is not parameterized to view another user's totals.
 - **FR-007**: No new Salesforce object, standard or custom, is introduced. The existing commission calculation trigger (`OpportunityCommissionTrigger`), its handler (`OpportunityCommissionTriggerHandler`), the service (`CommissionCalculationService`), both selectors (`CommissionRateSelector`, `ClosedWonRevenueSelector`), and every existing test class for these (specs/001) remain functionally unchanged — this feature adds new files; it does not edit any of them.
+- **FR-008**: The Home tab MUST display a personal greeting and a table of the running user's own Opportunities (Name, Account, Amount, Commission, Stage), scoped the same way as FR-006 (own data only).
+- **FR-009**: The Home table's Stage column MUST be read-only; no control in that table may change `StageName`. Clicking an Opportunity's Name MUST navigate to and open that record on the Opportunities tab.
+- **FR-010**: The Opportunity record page MUST show a themed stage-progression control (not the standard Path component) reflecting the record's current `StageName`, with prior stages marked complete and the current stage visually distinct.
+- **FR-011**: The stage-progression control MUST support advancing to the next stage ("Mark Stage as Complete"), setting Closed Lost ("Mark as Closed Lost") from any open stage, and reopening a closed Opportunity back to the org's default open stage ("Reopen Opportunity") — each via a real `StageName` update, not a display-only mock.
+- **FR-012**: On a Closed Won or Closed Lost Opportunity, the stage-progression control MUST show that closed end state and only the "Reopen Opportunity" action — never "Mark Stage as Complete" alongside a closed state.
+- **FR-013**: The Reports tab MUST show, scoped to the running user's own Opportunities for the current calendar year: a Won-vs-Lost win-rate indicator, a Commission by Month bar chart, and a Commission by Tier bar chart.
+- **FR-014**: Every Reports tab visualization MUST handle a zero-data state (no matching Opportunities) by rendering as empty/zero, never as an error.
 
 ### Key Entities
 
-- **Opportunity**: read-only source of `Commission__c` for both the per-record breakdown (existing) and the new summary aggregate.
-- No new entities.
+- **Opportunity**: read-only source of `Commission__c` for the per-record breakdown, the summary aggregate, the Home table, and the Reports charts; read-write source of `StageName` for the stage-progression control (User Story 5) — the only field this feature writes to, and only via the same update path a user could otherwise perform through the standard UI.
+- No new entities; no new fields.
 
 ## Success Criteria _(mandatory)_
 
@@ -89,16 +153,26 @@ A rep wants a quick, at-a-glance answer to "how much have I earned in commission
 - **SC-001**: A user can navigate to commission-related work through a dedicated app without passing through the standard Sales app first.
 - **SC-002**: A user can get current commission data on an Opportunity after an external change, without a page reload, in one click.
 - **SC-003**: A user can answer "how much commission have I earned this year, and from how many deals" without opening a report or any individual Opportunity record.
+- **SC-004**: A user can see their own open pipeline and jump into any record from the app's Home tab in two clicks or fewer (open app → click Opportunity Name).
+- **SC-005**: A user can advance, lose, or reopen a deal's stage from the themed path without navigating to the Details section at all.
+- **SC-006**: A user can answer "what's my win rate, and where does my commission actually come from (which months, which tiers)" without leaving the app.
 
 ## Out of Scope
 
 - Any change to how commission is calculated (specs/001 is untouched).
 - Any new object, field beyond what's needed for display (no new persisted fields — the summary tile is computed on read, not stored).
-- Manager/team rollups (the summary tile is strictly "my own" data).
+- Manager/team rollups (the summary tile and the Reports tab are strictly "my own" data).
 - Editing tier configuration from within this app (that remains Setup → Custom Metadata Types, per specs/001).
+- Reconstructing an Opportunity's actual prior stage history for "Reopen" — it always returns to the default open stage (see Assumptions), not wherever it was before closing.
+- Real Salesforce Report/Dashboard objects — the Reports tab is a custom LWC view backed by Apex aggregates, not native Salesforce Reports (a deliberate choice; see plan.md).
+- Any inline-edit capability on the Home table itself (explicitly removed per review feedback) — all edits happen on the record page.
 
 ## Assumptions
 
 - "Calendar year" matches specs/001's definition exactly, for consistency.
 - The summary aggregate is computed on-demand via Apex (a `SUM`/`COUNT` SOQL aggregate), not cached or pre-computed, since Closed-Won volume for a single rep in a year is small enough that this has no realistic performance concern.
 - The existing `CommissionBreakdownController` and its DTO are left completely untouched (per the strengthened FR-007) — the summary aggregate is served by a new, separate `MyCommissionSummaryController` rather than by adding a second method to the existing controller, so 001's LWC contract, its Apex controller, and its tests remain valid and unmodified with zero risk of an unrelated change affecting them.
+- "Reopen Opportunity" targets the org's default (first) Stage picklist value rather than any form of history reconstruction — Opportunity field history isn't guaranteed to be enabled or retained, so this is the only reliable, always-available target.
+- "Mark Stage as Complete" advances through the Stage picklist's admin-defined order (the same order the standard Path component itself uses), not a hardcoded list of stage names, so the control keeps working if an admin edits the picklist.
+- Win-rate, Commission by Month, and Commission by Tier are all computed on-demand via Apex aggregate queries (no caching, no scheduled pre-computation) — same performance reasoning as the summary tile above.
+- Commission by Tier is computed by parsing each qualifying Opportunity's `Commission_Tier_Breakdown__c` JSON in Apex and summing by tier number — it reads the same data specs/001 already persists; it does not re-run or duplicate the graduated calculation itself.

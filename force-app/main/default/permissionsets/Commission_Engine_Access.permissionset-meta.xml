@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Commission Engine Access</label>
+    <description
+  >Grants FLS on the two Opportunity fields added by the Commission Calculation Engine (specs/001-commission-calculation-engine), which are not visible by default after deploy.</description>
+    <fieldPermissions>
+        <field>Opportunity.Commission__c</field>
+        <editable>true</editable>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>Opportunity.Commission_Tier_Breakdown__c</field>
+        <editable>true</editable>
+        <readable>true</readable>
+    </fieldPermissions>
+</PermissionSet>

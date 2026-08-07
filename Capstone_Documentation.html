@@ -722,6 +722,180 @@
     border-bottom: none;
   }
 
+  /* --- Record page mockups: Highlights, Commission Breakdown, Details --- */
+  .rp-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .rp-highlights {
+    padding: 16px 20px;
+  }
+  .rp-hl-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .rp-hl-name-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .rp-hl-bar {
+    width: 3px;
+    align-self: stretch;
+    background: #0b5cff;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .rp-hl-eyebrow {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin: 0 0 3px;
+  }
+  .rp-hl-name {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0;
+    color: #1f2a56;
+  }
+  .rp-chip-won {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 100px;
+    padding: 4px 11px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--good-bg);
+    color: var(--good);
+    flex-shrink: 0;
+  }
+  .rp-hl-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .rp-hl-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .rp-hl-label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-mute);
+  }
+  .rp-hl-value {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .rp-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 800;
+    color: #1f2a56;
+  }
+  .rp-accent-bar {
+    width: 3px;
+    height: 14px;
+    background: #0b5cff;
+    border-radius: 2px;
+  }
+
+  .rp-commission-total {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 14px 16px 4px;
+  }
+  .rp-amount {
+    font-size: 20px;
+    font-weight: 800;
+    color: #141b3d;
+  }
+  .rp-amount-lbl {
+    font-size: 10.5px;
+    color: var(--ink-mute);
+  }
+  .rp-tier-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+  .rp-tier-table th {
+    text-align: left;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-mute);
+    font-weight: 700;
+    padding: 6px 16px;
+  }
+  .rp-tier-table td {
+    padding: 7px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .rp-tier-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .rp-tier-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 800;
+    background: #e6edff;
+    color: #0b5cff;
+  }
+
+  .rp-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 18px;
+    padding: 14px 16px;
+  }
+  .rp-field-label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-mute);
+    margin-bottom: 2px;
+  }
+  .rp-field-value {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .rp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+
   .report-grid {
     display: grid;
     grid-template-columns: 1fr 1.4fr;
@@ -810,6 +984,9 @@
       grid-template-columns: 1fr;
     }
     .report-grid {
+      grid-template-columns: 1fr;
+    }
+    .rp-grid {
       grid-template-columns: 1fr;
     }
     .layout {
@@ -1909,6 +2086,104 @@
         </div>
       </div>
 
+      <h3>Record page — Highlights, Commission Breakdown, Details</h3>
+      <p class="muted">
+        Three custom components replace the standard Opportunity record page
+        panels, all sharing the same theme: a thin blue accent bar for identity,
+        navy headings, and light-tint status chips. The Highlights panel's
+        accent bar sits directly beside the Opportunity name itself rather than
+        in a separate header band — a deliberate choice after review feedback
+        that a header title felt redundant with the name already being the focal
+        point.
+      </p>
+      <div class="rp-grid">
+        <div class="rp-card rp-highlights">
+          <div class="rp-hl-top">
+            <div class="rp-hl-name-row">
+              <span class="rp-hl-bar"></span>
+              <div>
+                <p class="rp-hl-eyebrow">Opportunity</p>
+                <h4 class="rp-hl-name">Dickenson Mobile Generators</h4>
+              </div>
+            </div>
+            <span class="rp-chip-won">Closed Won</span>
+          </div>
+          <div class="rp-hl-meta">
+            <div class="rp-hl-field">
+              <span class="rp-hl-label">Account</span
+              ><span class="rp-hl-value">Dickenson plc</span>
+            </div>
+            <div class="rp-hl-field">
+              <span class="rp-hl-label">Amount</span
+              ><span class="rp-hl-value">$460,023.00</span>
+            </div>
+            <div class="rp-hl-field">
+              <span class="rp-hl-label">Owner</span
+              ><span class="rp-hl-value">OrgFarm EPIC</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rp-card">
+          <div class="rp-card-head">
+            <span class="rp-accent-bar"></span>Commission Breakdown
+          </div>
+          <div class="rp-commission-total">
+            <span class="rp-amount">$2,570.00</span>
+            <span class="rp-amount-lbl">total commission</span>
+          </div>
+          <table class="rp-tier-table">
+            <tr>
+              <th>Tier</th>
+              <th class="num">Rate</th>
+              <th class="num">Comm.</th>
+            </tr>
+            <tr>
+              <td><span class="rp-tier-pill">1</span></td>
+              <td class="num">5%</td>
+              <td class="num">$2,500.00</td>
+            </tr>
+            <tr>
+              <td><span class="rp-tier-pill">2</span></td>
+              <td class="num">7%</td>
+              <td class="num">$70.00</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="rp-card">
+          <div class="rp-card-head">
+            <span class="rp-accent-bar"></span>Details
+          </div>
+          <div class="rp-field-grid">
+            <div>
+              <div class="rp-field-label">Stage</div>
+              <div class="rp-field-value">Closed Won</div>
+            </div>
+            <div>
+              <div class="rp-field-label">Type</div>
+              <div class="rp-field-value">New Business</div>
+            </div>
+            <div>
+              <div class="rp-field-label">Close Date</div>
+              <div class="rp-field-value">Jun 4, 2026</div>
+            </div>
+            <div>
+              <div class="rp-field-label">Owner</div>
+              <div class="rp-field-value">OrgFarm EPIC</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="muted">
+        Commission Breakdown wires directly to
+        <code>lightning/uiRecordApi</code>'s <code>getRecord</code> on the
+        record's own fields rather than a custom Apex method — the fix for a
+        real bug where the table didn't auto-refresh after the Amount changed,
+        since a custom wire has no built-in reactivity to other components'
+        saves the way <code>getRecord</code> does.
+      </p>
+
       <h3>Home &amp; Reports — theme iteration</h3>
       <p class="muted">
         The background image went through a real revision mid-project: it was
@@ -2028,9 +2303,42 @@
           </div>
         </div>
       </div>
+      <div class="report-card" style="margin-top: 14px">
+        <div class="card-head">Commission by Tier</div>
+        <div
+          class="card-body"
+          style="align-items: stretch; justify-content: flex-start"
+        >
+          <div class="mini-bars">
+            <div class="mini-bar-row">
+              <span>Tier 1</span>
+              <div class="mini-bar-track">
+                <div class="mini-bar-fill" style="width: 45%"></div>
+              </div>
+              <span class="mini-bar-v">$5,000</span>
+            </div>
+            <div class="mini-bar-row">
+              <span>Tier 2</span>
+              <div class="mini-bar-track">
+                <div class="mini-bar-fill" style="width: 100%"></div>
+              </div>
+              <span class="mini-bar-v">$11,065</span>
+            </div>
+            <div class="mini-bar-row">
+              <span>Tier 3</span>
+              <div class="mini-bar-track">
+                <div class="mini-bar-fill" style="width: 12%"></div>
+              </div>
+              <span class="mini-bar-v">$1,330</span>
+            </div>
+          </div>
+        </div>
+      </div>
       <p class="muted">
-        Same background image and light-glass card treatment as Home — applied
-        here for visual consistency across every page of the app.
+        All three cards share the same background image and light-glass
+        treatment as Home, for visual consistency across every page of the app.
+        "Commission by Tier" spans the full width below the other two, matching
+        the real layout.
       </p>
     </section>
 

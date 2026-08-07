@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Commission_Tier_Breakdown__c</fullName>
+    <label>Commission Tier Breakdown</label>
+    <type>LongTextArea</type>
+    <length>32768</length>
+    <visibleLines>3</visibleLines>
+    <description
+  >JSON array of per-tier commission slices ({tier, amount, rate, commission}) that sum to Commission__c. Populated alongside Commission__c; never edited directly by a user. A child object was considered and rejected (see plan.md Design Rationale) as disproportionate for a small, fixed-shape, non-reported-on breakdown.</description>
+</CustomField>
